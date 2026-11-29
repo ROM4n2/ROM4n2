@@ -44,7 +44,7 @@
 **Subagent Prompt Scaffold (for /dfs-exec):**
 > "Implement Task 1: Repository baseline and verification harness.
 > Mode: AFK | Role: TDD Builder
-> Goal: Initialize git in `D:/Code/personal-homepage`, add `.gitignore`, and create `scripts/verify_profile.py` to enforce zero-emoji, zero-HTML, and link HTTP 200 rules.
+> Goal: Initialize git in the repository root, add `.gitignore`, and create `scripts/verify_profile.py` to enforce zero-emoji, zero-HTML, and link HTTP 200 rules.
 > Target Files: Create `.gitignore`, Create `scripts/verify_profile.py`.
 > TDD Steps:
 > 1. Write `scripts/verify_profile.py` with CLI interface `python scripts/verify_profile.py <file.md>`.
