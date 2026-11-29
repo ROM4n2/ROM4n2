@@ -153,77 +153,94 @@ def check_table_balance(lines: list[tuple[int, str]]) -> list[str]:
     return violations
 
 
+LINK_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Connection": "close",
+}
+OK_CODES = (200, 301, 302, 307, 308)
+
+
+def _collect_urls(lines: list[tuple[int, str]]) -> dict[str, int]:
+    """Map each distinct markdown link URL to the first line it appears on."""
+    first_line: dict[str, int] = {}
+    for line_num, line in lines:
+        for match in MARKDOWN_LINK_PATTERN.finditer(line):
+            first_line.setdefault(match.group(2), line_num)
+    return first_line
+
+
+def _attempt(req: urllib.request.Request, url: str, line_num: int) -> tuple[bool, str | None, bool]:
+    """One request. Returns (success, error, retryable)."""
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            code = resp.getcode()
+    except urllib.error.HTTPError as e:
+        # 5xx / 429 are transient proxy or TLS resets on Windows; retry them.
+        # Deterministic 4xx are real broken links: fail fast, no retry.
+        retryable = not (e.code < 500 and e.code != 429)
+        return False, f"Line {line_num}: Link '{url}' returned HTTP error {e.code}", retryable
+    except urllib.error.URLError as e:
+        return False, f"Line {line_num}: Link '{url}' connection failed: {e.reason}", True
+    except Exception as e:
+        return False, f"Line {line_num}: Link '{url}' error: {e}", True
+    if code in OK_CODES:
+        return True, None, False
+    return False, f"Line {line_num}: Link '{url}' returned HTTP {code}", True
+
+
+def _probe_url(url: str, line_num: int) -> tuple[bool, str | None]:
+    req = urllib.request.Request(url, headers=LINK_HEADERS)
+    last_error = None
+    for attempt in range(5):
+        success, error, retryable = _attempt(req, url, line_num)
+        if success:
+            return True, None
+        last_error = error
+        if not retryable:
+            break
+        # Bursty github.com probes trip the Windows proxy's rate limiter;
+        # back off exponentially (0.5/1/2/4 s) and pace consecutive URLs.
+        if attempt < 4:
+            time.sleep(0.5 * (2 ** attempt))
+    return False, last_error
+
+
+def _rest_fallback(url: str, last_error: str | None) -> tuple[bool, str | None]:
+    """Windows proxies intermittently 504 github.com HTML pages under burst load.
+
+    Confirm the resource exists over the stable REST host before failing the gate.
+    """
+    api_url = github_api_equivalent(url)
+    if not api_url:
+        return False, last_error
+    try:
+        api_req = urllib.request.Request(api_url, headers=LINK_HEADERS)
+        with urllib.request.urlopen(api_req, timeout=10) as resp:
+            if resp.getcode() == 200:
+                print(f"INFO: {url} verified via REST fallback", file=sys.stderr)
+                return True, last_error
+    except Exception as e:
+        last_error = f"{last_error} (REST fallback {api_url} failed: {e})"
+    return False, last_error
+
+
 def check_links(lines: list[tuple[int, str]], skip_network: bool = False) -> list[str]:
-    violations = []
+    violations: list[str] = []
     if skip_network:
         return violations
 
-    urls_to_check = set()
-    url_to_first_line = {}
-
-    for line_num, line in lines:
-        for match in MARKDOWN_LINK_PATTERN.finditer(line):
-            url = match.group(2)
-            urls_to_check.add(url)
-            if url not in url_to_first_line:
-                url_to_first_line[url] = line_num
-
-    headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        ),
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Connection": "close",
-    }
-
-    for url in sorted(urls_to_check):
-        line_num = url_to_first_line[url]
-        req = urllib.request.Request(url, headers=headers)
-        success = False
-        last_error = None
-        for attempt in range(5):
-            try:
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    code = resp.getcode()
-                    if code not in (200, 301, 302, 307, 308):
-                        last_error = f"Line {line_num}: Link '{url}' returned HTTP {code}"
-                    else:
-                        success = True
-                        break
-            except urllib.error.HTTPError as e:
-                last_error = f"Line {line_num}: Link '{url}' returned HTTP error {e.code}"
-                # 5xx / 429 are transient proxy or TLS resets on Windows; retry them.
-                # Deterministic 4xx are real broken links: fail fast, no retry.
-                if e.code < 500 and e.code != 429:
-                    break
-            except urllib.error.URLError as e:
-                last_error = f"Line {line_num}: Link '{url}' connection failed: {e.reason}"
-            except Exception as e:
-                last_error = f"Line {line_num}: Link '{url}' error: {e}"
-
-            # Bursty github.com probes trip the Windows proxy's rate limiter;
-            # back off exponentially (0.5/1/2/4 s) and pace consecutive URLs.
-            if not success and attempt < 4:
-                time.sleep(0.5 * (2 ** attempt))
-
+    first_line = _collect_urls(lines)
+    for url in sorted(first_line):
+        line_num = first_line[url]
+        success, last_error = _probe_url(url, line_num)
         if not success:
-            # Windows proxies intermittently 504 github.com HTML pages under burst load.
-            # Confirm the resource exists over the stable REST host before failing the gate.
-            api_url = github_api_equivalent(url)
-            if api_url:
-                try:
-                    api_req = urllib.request.Request(api_url, headers=headers)
-                    with urllib.request.urlopen(api_req, timeout=10) as resp:
-                        if resp.getcode() == 200:
-                            success = True
-                            print(f"INFO: {url} verified via REST fallback", file=sys.stderr)
-                except Exception as e:
-                    last_error = f"{last_error} (REST fallback {api_url} failed: {e})"
-
+            success, last_error = _rest_fallback(url, last_error)
         if not success:
             violations.append(last_error or f"Line {line_num}: Link '{url}' did not resolve")
-
         time.sleep(0.2)
 
     return violations
