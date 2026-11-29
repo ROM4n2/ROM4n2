@@ -1,8 +1,17 @@
-.vault-exec-ledger.json
 __pycache__/
 *.pyc
 .cache/
 .DS_Store
 Thumbs.db
 tmp/
-.worktrees/
+
+# Sensitive credentials & local secrets
+config.local.yaml
+.env
+.env.*
+*.env
+*.secret
+*.pem
+*.key
+*.local.json
+credentials.json
