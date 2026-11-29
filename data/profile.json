@@ -1,0 +1,31 @@
+{
+  "name": "ROM4n2",
+  "tagline": "goroutines in, receipts out.",
+  "subline": "Go concurrency runtimes  /  agent harness  /  verifiable engineering",
+  "status": ["online", "open to remote roles", "Go backend / agent infra"],
+  "log": [
+    ["ok", "singleflight coalesced 37 requests -> 1 upstream call"],
+    ["ok", "worker#3 leased CAS job, AIMD window 12 -> 13"],
+    ["cancel", "cause=upstream timeout; 2 goroutines unwound, 0 leaked"],
+    ["pass", "go test -race -count=1 ./...  4,709 tests, 0 data races"],
+    ["ok", "SQLite WAL checkpoint, queue depth 0"],
+    ["info", "mutation harness: every injected fault must fail the gate"]
+  ],
+  "tests": [
+    {"name": "agent-runtime", "count": 545, "tag": "race clean"},
+    {"name": "blind-llm-eyes", "count": 559, "tag": "race clean"},
+    {"name": "DeLector", "count": 3490, "tag": "pytest 3,272 + go 218"},
+    {"name": "defensive-skills", "count": 115, "tag": "pytest"}
+  ],
+  "tests_total_label": "4,709",
+  "speed": [
+    {"title": "Parallel image processing", "sub": "blind-llm-eyes / errgroup", "before": 39.7, "after": 19.8, "unit": "s"},
+    {"title": "Time to first display", "sub": "DeLector / Python off first-screen path", "before": 3410.5, "after": 1034, "unit": "ms"}
+  ],
+  "flame": [
+    {"name": "concurrency + cancellation", "weight": 35, "children": [["worker pool", 1], ["singleflight", 1], ["AIMD", 1]]},
+    {"name": "agent infra + MCP", "weight": 30, "children": [["ReAct", 1], ["AST gates", 1], ["mutation", 1], ["MCP", 1]]},
+    {"name": "local-first storage", "weight": 20, "children": [["SQLite WAL", 1], ["CAS queue", 1]]},
+    {"name": "hybrid retrieval", "weight": 15, "children": [["FTS5+vec0", 2], ["RRF", 1]]}
+  ]
+}

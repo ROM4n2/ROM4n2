@@ -13,6 +13,12 @@ if hasattr(sys.stdout, "reconfigure"):
     getattr(sys.stdout, "reconfigure")(encoding="utf-8", errors="replace")
 
 README_PATH = Path("README.md")
+# Visual layer allowlist: centered wrapper, collapsible section, picture/source/img pointing at repo-local SVGs.
+ALLOWED_HTML_RE = re.compile(
+    r'</?(?:div(?: align="center")?|picture|details)>|<summary>[^<]*</summary>'
+    r'|<source media="[^"<>]*" srcset="assets/[\w.-]+\.svg">'
+    r'|<img src="assets/[\w.-]+\.svg" alt="[^"<>]*">'
+)
 
 
 TABLE_ROW_RE = re.compile(r"^\s*\|(.+)\|\s*$")
@@ -45,6 +51,7 @@ def _scan_inline(idx: int, line: str, stats: dict) -> None:
         stats["errors"].append(f"Line {idx}: Disallowed emoji detected.")
 
     clean_line = re.sub(r"`[^`]*`", "", line)
+    clean_line = ALLOWED_HTML_RE.sub("", clean_line)
     html_matches = HTML_RE.findall(clean_line)
     if html_matches:
         stats["raw_html_tags"] += len(html_matches)

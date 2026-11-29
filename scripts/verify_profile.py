@@ -37,13 +37,21 @@ EMOJI_PATTERN = re.compile(
     r"\U0001FA00-\U0001FA6F"  # Chess Symbols
     r"\U0001FA70-\U0001FAFF"  # Symbols and Pictographs Extended-A
     r"\U00002702-\U000027B0"  # Dingbats
-    r"\U000024C2-\U0001F251"  # Enclosed Alphanumeric Supplement
+    r"\U000024C2"  # Circled M
+    r"\U0001F1E6-\U0001F1FF"  # Regional indicators (flags)
+    r"\U0001F200-\U0001F251"  # Enclosed Ideographic Supplement
     r"]",
     flags=re.UNICODE,
 )
 
 RAW_HTML_PATTERN = re.compile(
     r"</?(?:div|span|p|a|table|thead|tbody|tr|th|td|img|h[1-6]|ul|ol|li|script|iframe|style|b|i|strong|em)\b[^>]*>",
+    flags=re.IGNORECASE,
+)
+
+# Narrow allowlist for the visual layer: centered wrapper and repo-local SVG images only.
+ALLOWED_HTML_PATTERN = re.compile(
+    r'</?div(?: align="center")?>|<img src="assets/[\w.-]+\.svg"(?: alt="[^"<>]*")?(?: width="\d+")?\s*/?>',
     flags=re.IGNORECASE,
 )
 
@@ -105,6 +113,7 @@ def check_raw_html(lines: list[tuple[int, str]]) -> list[str]:
     for line_num, line in lines:
         # Ignore markdown inline code `...`
         sanitized = re.sub(r"`[^`]*`", "", line)
+        sanitized = ALLOWED_HTML_PATTERN.sub("", sanitized)
         match = RAW_HTML_PATTERN.search(sanitized)
         if match:
             tag = match.group(0)
