@@ -29,6 +29,6 @@ git clone --depth 1 https://github.com/ROM4n2/agent-runtime.git && cd agent-runt
 <details>
 <summary>Full Stack</summary>
 
-Go 1.24+ · C/C++ · Python 3.11+ · Rust (upstream PRs) · `context.WithCancelCause` · worker pool · `singleflight` · AIMD · SQLite WAL · CAS queue · Redis · MySQL · SSE · FTS5+vec0 RRF
+Go 1.24+ · C/C++ · Python 3.11+ · Rust (upstream PRs) · `context.WithCancelCause` · worker pool · `singleflight` · AIMD · SQLite WAL · CAS queue · SSE · FTS5+vec0 RRF · 单机零中间件部署
 
 </details>
