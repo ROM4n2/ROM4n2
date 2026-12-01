@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="assets/story-light.svg">
-    <img src="assets/story-dark.svg" alt="ROM4n2: goroutines in, receipts out. A continuous trace: concurrency runtime demo, 4,631 tests across four flagship repositories with the race detector clean on both Go runtimes, benchmarks of 50 percent faster image processing and 70 percent faster time to first display, and an interest flame graph. Currently open to remote Go backend and agent infrastructure roles.">
+    <img src="assets/story-dark.svg" alt="ROM4n2: goroutines in, receipts out. A continuous trace: concurrency runtime demo, 4,798 tests across four flagship repositories with the race detector clean on both Go runtimes, benchmarks of 50 percent faster image processing and 70 percent faster time to first display, and an interest flame graph. Currently open to remote Go backend and agent infrastructure roles.">
   </picture>
 </div>
 
