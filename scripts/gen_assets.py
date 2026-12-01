@@ -125,6 +125,7 @@ HERO_CSS = """<style>
   .blink{animation:b 1s steps(2) infinite}@keyframes b{50%{opacity:0}}
   .stamp{animation:st 5s ease-in-out infinite}@keyframes st{0%,55%{opacity:.15}62%,100%{opacity:1}}
   .dot{animation:pd 1.6s ease-in-out infinite}@keyframes pd{50%{opacity:.25}}
+  @media (prefers-reduced-motion: reduce){.lane,.blink,.stamp,.dot{animation:none}.stamp{opacity:1}}
 </style>"""
 
 
@@ -369,7 +370,7 @@ def story(d: dict, c: dict) -> str:
         f'<text x="44" y="{end_y + 4}" font-family="{MONO}" font-size="13" fill="{c["green"]}">exit 0   all receipts verified</text>'
     )
     body = "".join(bodies) + _spine(end_y - 8, c) + "".join(markers) + ending
-    return doc(end_y + 40, defs, body, c, f'{d["name"]}: {d["tagline"]}. Trace of verified engineering work.')
+    return doc(end_y + 40, defs, body, c, f'{d["name"]}: {d["tagline"].rstrip(".")}. Trace of verified engineering work.')
 
 
 def render_all() -> dict[str, str]:
