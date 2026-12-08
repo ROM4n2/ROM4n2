@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "github": {
+    "username": "ROM4n2",
+    "years": [2025, 2026]
+  },
+  "gitlab": {
+    "host": "gitlab.com",
+    "username": "beianderen"
+  },
+  "pypi_packages": [
+    {
+      "package": "mock-drift",
+      "repo": "ROM4n2/mock-drift"
+    },
+    {
+      "package": "de-topo-syntax",
+      "repo": "ROM4n2/de-topo-syntax"
+    },
+    {
+      "package": "py-tier-guard",
+      "repo": "ROM4n2/py-tier-guard"
+    }
+  ],
+  "mirror_links": [
+    {
+      "github_repo": "modernc-org/sqlite",
+      "gitlab_project": "cznic/sqlite",
+      "note": "Official GitHub mirror of gitlab.com/cznic/sqlite"
+    }
+  ],
+  "historical_upstreams": [
+    {
+      "upstream_repo": "qingjian-team/qingjian",
+      "fallback_fork": "ROM4n2/qingjian",
+      "language": "Rust",
+      "summary": "Dual-language Pinyin IME (Rust); upstream repository currently unavailable (404), 26 merged commits preserved in fork ROM4n2/qingjian."
+    }
+  ],
+  "tracked_issue_resolutions": [
+    {
+      "issue_repo": "golang/go",
+      "issue_number": 83044,
+      "fix_repo": "golang/mobile",
+      "fix_commit": "1141fba1",
+      "cl_url": "https://go.dev/cl/865744",
+      "note": "Reported NDK r29 default -androidapi=16 failure; maintainer adopted Option 1 in CL 865744 (landed in golang/mobile)."
+    },
+    {
+      "issue_repo": "Krittof/gemini-web-bridge-cli",
+      "issue_number": 6,
+      "fix_repo": "Krittof/gemini-web-bridge-cli",
+      "fix_commit": "b46d566",
+      "note": "P1 early-cancellation race report fixed in v1.3.12."
+    }
+  ],
+  "project_groups": [
+    {
+      "key": "core_systems",
+      "title": "Core Systems & Infrastructure",
+      "note": "",
+      "repos": [
+        "ROM4n2/agent-runtime",
+        "ROM4n2/harbor",
+        "ROM4n2/defensive-skills",
+        "ROM4n2/defensive-cli"
+      ]
+    },
+    {
+      "key": "standalone_libraries",
+      "title": "Standalone Libraries & Engineering Gates",
+      "note": "",
+      "repos": [
+        "ROM4n2/sqlite-hybrid-rag",
+        "ROM4n2/mock-drift",
+        "ROM4n2/py-tier-guard",
+        "ROM4n2/de-topo-syntax"
+      ]
+    },
+    {
+      "key": "applications",
+      "title": "Applications",
+      "note": "",
+      "repos": [
+        "ROM4n2/DeLector",
+        "ROM4n2/lover-instance",
+        "ROM4n2/know-her"
+      ]
+    },
+    {
+      "key": "legacy_phasing_out",
+      "title": "Legacy / Phasing Out",
+      "note": "Being phased out as native multimodal models supersede the text-only vision proxy use case.",
+      "repos": [
+        "ROM4n2/blind-llm-eyes"
+      ]
+    }
+  ]
+}
