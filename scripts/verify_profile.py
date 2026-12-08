@@ -58,22 +58,32 @@ ALLOWED_HTML_PATTERN = re.compile(
 MARKDOWN_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\((https?://[^\s\)]+)\)")
 TABLE_ROW_PATTERN = re.compile(r"^\s*\|(.+)\|\s*$")
 GITHUB_KEYS_PATTERN = re.compile(r"^https://github\.com/([^/.]+)\.keys/?$")
-GITHUB_PAGE_PATTERN = re.compile(r"^https://github\.com/([^/]+)(?:/([^/]+))?(?:/pull/(\d+))?/?$")
+GITHUB_PAGE_PATTERN = re.compile(r"^https://github\.com/([^/]+)(?:/([^/]+))?(?:/(pull|issues)/(\d+))?/?$")
+GITLAB_MR_PATTERN = re.compile(r"^https://gitlab\.com/([^/]+)/([^/]+)/-/merge_requests/(\d+)/?$")
+GITLAB_USER_PATTERN = re.compile(r"^https://gitlab\.com/([^/]+)/?$")
 
 
 def github_api_equivalent(url: str) -> str | None:
-    """Map a github.com HTML link to its REST API resource for deterministic fallback."""
+    """Map a github.com or gitlab.com HTML link to its public REST API resource for deterministic fallback."""
     m = GITHUB_KEYS_PATTERN.match(url)
     if m:
         return f"https://api.github.com/users/{m.group(1)}/keys"
+    m = GITLAB_MR_PATTERN.match(url)
+    if m:
+        return f"https://gitlab.com/api/v4/projects/{m.group(1)}%2F{m.group(2)}/merge_requests/{m.group(3)}"
+    m = GITLAB_USER_PATTERN.match(url)
+    if m:
+        return f"https://gitlab.com/api/v4/users?username={m.group(1)}"
     m = GITHUB_PAGE_PATTERN.match(url)
     if not m:
         return None
-    owner, repo, pr = m.group(1), m.group(2), m.group(3)
+    owner, repo, kind, num = m.group(1), m.group(2), m.group(3), m.group(4)
     if repo is None:
         return f"https://api.github.com/users/{owner}"
-    if pr:
-        return f"https://api.github.com/repos/{owner}/{repo}/pulls/{pr}"
+    if kind == "pull":
+        return f"https://api.github.com/repos/{owner}/{repo}/pulls/{num}"
+    if kind == "issues":
+        return f"https://api.github.com/repos/{owner}/{repo}/issues/{num}"
     return f"https://api.github.com/repos/{owner}/{repo}"
 
 

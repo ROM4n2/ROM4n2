@@ -1,402 +1,709 @@
 #!/usr/bin/env python3
-"""Generate the profile README SVG assets from data/profile.json (stdlib only).
-
-One continuous story asset per theme (dark and light). A vertical trace spine joins four chapters,
-each with its own visual form:
-    hero   - live concurrency trace (animated)
-    tests  - `go test` terminal output, bar length = sqrt(test count)
-    speed  - before/after benchmark bars that shrink
-    flame  - pprof-style flame graph of interests
-
-Usage:
-    python scripts/gen_assets.py          # write assets/*.svg
-    python scripts/gen_assets.py --check  # exit 1 if committed assets are stale
-"""
+"""Render Harbor x Swiss animated profile SVGs and optional self-contained preview."""
 from __future__ import annotations
 
 import argparse
+import base64
 import json
-import math
+import re
 import sys
 from pathlib import Path
-from typing import NamedTuple
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "profile.json"
-OUT = ROOT / "assets"
-W = 1000
-MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-SANS = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+CONTRIBUTIONS = ROOT / "data" / "contributions.json"
+PLATES_DIR = ROOT / "assets" / "plates"
+ASSETS_DIR = ROOT / "assets"
+DEFAULT_PREVIEW_PATH = ROOT / ".dfs" / "preview.html"
 
-# Signal colours carry meaning: amber = request, cyan = worker, red = cancel, green = verified.
-THEMES = {
-    "dark": {"bg": "#0e1116", "ink": "#f0f3f6", "sub": "#a9b6c3", "mute": "#5d6b78", "line": "#2b3440",
-             "amber": "#ffb454", "cyan": "#39d0d8", "red": "#ff5c57", "green": "#7ee787", "halo": "#1b3a46",
-             "name_a": "#ffd58a", "name_b": "#39d0d8", "glow": "3"},
-    "light": {"bg": "#fbfaf7", "ink": "#1c2128", "sub": "#4a5561", "mute": "#8a949e", "line": "#dcd7cd",
-              "amber": "#c76a00", "cyan": "#00808a", "red": "#cf2f2a", "green": "#1a7f37", "halo": "#dcefef",
-              "name_a": "#c76a00", "name_b": "#00808a", "glow": "1.2"},
+DISPLAY = "Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif"
+MONO = "'JetBrains Mono', Consolas, ui-monospace, monospace"
+
+THEMES: dict[str, dict[str, str]] = {
+    "dark": {
+        "bg": "#0E0E10",
+        "tint": "#141417",
+        "hair": "#2A2A2F",
+        "rule": "#3F3F46",
+        "ink": "#FAF9F6",
+        "sub": "#B4B1A8",
+        "mute": "#7A7872",
+        "cobalt": "#3B66FF",
+        "cobalt_fill": "#1E3FAE",
+        "thin_flow": "#8EA6DD",
+        "dock_bg": "#0B1E4D",
+        "dock_fg": "#FAF9F6",
+        "dock_mute": "#8EA6DD",
+        "dock_bd": "#243B73",
+        "plaque_bg": "#FFFFFF",
+        "plaque_fg": "#0A0A0C",
+        "oxide": "#E11D48",
+    },
+    "light": {
+        "bg": "#FAF9F6",
+        "tint": "#F2F1EC",
+        "hair": "#D8D5CE",
+        "rule": "#0A0A0C",
+        "ink": "#0A0A0C",
+        "sub": "#4F545C",
+        "mute": "#8A877F",
+        "cobalt": "#1E3FAE",
+        "cobalt_fill": "#1E3FAE",
+        "thin_flow": "#1E3FAE",
+        "dock_bg": "#FAF9F6",
+        "dock_fg": "#0A0A0C",
+        "dock_mute": "#4F545C",
+        "dock_bd": "#D8D5CE",
+        "plaque_bg": "#0A0A0C",
+        "plaque_fg": "#FAF9F6",
+        "oxide": "#C8234E",
+    },
 }
 
 
-def fill(template: str, c: dict) -> str:
-    """Replace @key@ tokens with theme colours (keeps CSS braces readable)."""
-    for key, value in c.items():
-        template = template.replace(f"@{key}@", value)
-    return template
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def esc(text) -> str:
-    return escape(str(text))
-
-
-def fmt(x: float) -> str:
-    return f"{x:.1f}".rstrip("0").rstrip(".")
-
-
-class Part(NamedTuple):
-    """One chapter: own defs, body drawn from y=0, and its height."""
-    height: int
-    defs: str
-    body: str
-
-
-def doc(height: int, defs: str, body: str, c: dict, title: str) -> str:
-    """Frameless canvas: no background rect, no border, content sits on the page itself."""
-    head = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" '
-        f'viewBox="0 0 {W} {height}" role="img" aria-label="{esc(title)}">\n<title>{esc(title)}</title>\n'
-    )
-    glow = (
-        f'<filter id="glow" x="-200%" y="-200%" width="500%" height="500%">'
-        f'<feGaussianBlur stdDeviation="{c["glow"]}" result="b"/>'
-        f'<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-    )
-    return f'{head}<defs>{glow}{defs}</defs>\n{body}</svg>\n'
-
-
-# ---------------------------------------------------------------- hero
-HERO_PATHS = {
-    "p1": "M40 190 H250 L320 250 H500 L580 190 H690 L760 250 H800",
-    "p2": "M40 250 H800",
-    "p3": "M40 310 H250 L320 250 H500 L580 310 H690 L760 250 H800",
-    "p4": "M40 345 H400",
-}
-HERO_PACKETS = [("p1", 0), ("p3", 1.2), ("p1", 2.4), ("p3", 3.6), ("p2", 0.6), ("p2", 3.0), ("p1", 4.1)]
-LOG_COLOR = {"ok": "sub", "cancel": "red", "pass": "green", "info": "cyan"}
-
-
-def _packet(pid: str, off: float, c: dict, dur: int = 5) -> str:
-    out = []
-    for k, (r, op) in enumerate([(5, 1), (4, .55), (3, .3), (2, .15)]):
-        out.append(
-            f'<circle r="{r}" fill="{c["amber"]}" opacity="{op}" filter="url(#glow)">'
-            f'<animateMotion dur="{dur}s" repeatCount="indefinite" begin="{-(off + 0.13 * k):.2f}s">'
-            f'<mpath href="#{pid}"/></animateMotion></circle>'
+def validate_totals(data: dict) -> int:
+    """Verify the rendered test total matches the itemized breakdown sum."""
+    computed = sum(int(row["count"]) for row in data["tests"])
+    declared = int(str(data["tests_total_label"]).replace(",", ""))
+    if computed != declared:
+        raise ValueError(
+            f"tests_total_label ({declared}) != sum of tests ({computed})"
         )
-    return "".join(out)
+    return computed
 
 
-def _log_line(i: int, n: int, kind: str, text: str, c: dict) -> str:
-    t0 = i / n
-    kt = f"0;{t0:.3f};{t0 + .02:.3f};{t0 + .14:.3f};{t0 + .16:.3f};1"
-    color = c[LOG_COLOR[kind]]
+def _pypi_versions(contrib: dict) -> dict[str, str]:
+    pkgs = contrib.get("own_projects", {}).get("pypi_packages", [])
+    return {str(pkg["package"]): str(pkg["version"]) for pkg in pkgs}
+
+
+def _hydrate_dock_slots(data: dict, contrib: dict) -> list[list[str]]:
+    versions = _pypi_versions(contrib)
+    mock_ver = versions.get("mock-drift", "0.2.0")
+    out: list[list[str]] = []
+    for row in data["dock_slots"]:
+        out.append([str(cell).replace("{ver}", mock_ver) for cell in row])
+    return out
+
+
+def _crosshairs(stroke: str, points: tuple[tuple[int, int], ...]) -> str:
+    return "".join(
+        f'<path d="M{x - 8} {y} H{x + 8} M{x} {y - 8} V{y + 8}" '
+        f'stroke="{stroke}" stroke-width="1.3"/>'
+        for x, y in points
+    )
+
+
+def _hero_css(p: str) -> str:
     return (
-        f'<text font-family="{MONO}" x="40" y="428" font-size="12" fill="{color}" opacity="0">'
-        f'[{esc(kind)}]  {esc(text)}'
-        f'<animate attributeName="opacity" dur="12s" repeatCount="indefinite" '
-        f'values="0;0;1;1;0;0" keyTimes="{kt}"/></text>'
+        f"<style>\n"
+        f".{p}_sweep {{ animation: {p}_sw 11s linear infinite; }}\n"
+        f"@keyframes {p}_sw {{ 0% {{ transform: translateX(-260px); }} "
+        f"100% {{ transform: translateX(1460px); }} }}\n"
+        f".{p}_draft {{ stroke-dasharray: 185; stroke-dashoffset: 0; "
+        f"animation: {p}_dr 12s cubic-bezier(0.22,1,0.36,1) infinite; }}\n"
+        f"@keyframes {p}_dr {{ 0%,86% {{ stroke-dashoffset: 0; }} "
+        f"91% {{ stroke-dashoffset: 185; }} 97%,100% {{ stroke-dashoffset: 0; }} }}\n"
+        f".{p}_plaque {{ animation: {p}_pl 12s ease-out infinite; }}\n"
+        f"@keyframes {p}_pl {{ 0%,86% {{ opacity: 1; }} 91% {{ opacity: 0.18; }} "
+        f"97%,100% {{ opacity: 1; }} }}\n"
+        f".{p}_pulse {{ animation: {p}_pu 2.4s ease-in-out infinite; }}\n"
+        f"@keyframes {p}_pu {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.28; }} }}\n"
+        f"@media (prefers-reduced-motion: reduce) {{\n"
+        f"  .{p}_sweep, .{p}_draft, .{p}_plaque, .{p}_pulse {{ animation: none; opacity: 1; stroke-dashoffset: 0; }}\n"
+        f"  .{p}_sweep {{ display: none; }}\n"
+        f"}}\n</style>"
     )
 
 
-def _pulse(cx: int, cy: int, color: str, begin: float) -> str:
+def _hero_defs(p: str, is_dark: bool) -> str:
+    scrim_col = "#0A0C12" if is_dark else "#FAF9F6"
+    scrim_ops = ("0.84", "0.48", "0.06") if is_dark else ("0.82", "0.44", "0.04")
+    sweep_col = "#8EA6DD" if is_dark else "#FFFFFF"
+    sweep_op = "0.055" if is_dark else "0.14"
     return (
-        f'<circle cx="{cx}" cy="{cy}" r="9" fill="none" stroke="{color}" stroke-width="2">'
-        f'<animate attributeName="r" values="9;26" dur="2.5s" begin="{begin}s" repeatCount="indefinite"/>'
-        f'<animate attributeName="opacity" values=".8;0" dur="2.5s" begin="{begin}s" repeatCount="indefinite"/></circle>'
+        f"{_hero_css(p)}"
+        f'<linearGradient id="{p}_scrim" x1="0" x2="1" y1="0" y2="0">'
+        f'<stop offset="0" stop-color="{scrim_col}" stop-opacity="{scrim_ops[0]}"/>'
+        f'<stop offset="0.48" stop-color="{scrim_col}" stop-opacity="{scrim_ops[1]}"/>'
+        f'<stop offset="1" stop-color="{scrim_col}" stop-opacity="{scrim_ops[2]}"/></linearGradient>'
+        f'<linearGradient id="{p}_sweep_g" x1="0" x2="1" y1="0" y2="0">'
+        f'<stop offset="0" stop-color="{sweep_col}" stop-opacity="0"/>'
+        f'<stop offset="0.5" stop-color="{sweep_col}" stop-opacity="{sweep_op}"/>'
+        f'<stop offset="1" stop-color="{sweep_col}" stop-opacity="0"/></linearGradient>'
     )
 
 
-HERO_CSS = """<style>
-  .lane{fill:none;stroke:@cyan@;stroke-opacity:.4;stroke-width:2;stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
-  .cancel{stroke:@red@}
-  @keyframes flow{to{stroke-dashoffset:-14}}
-  .blink{animation:b 1s steps(2) infinite}@keyframes b{50%{opacity:0}}
-  .stamp{animation:st 5s ease-in-out infinite}@keyframes st{0%,55%{opacity:.15}62%,100%{opacity:1}}
-  .dot{animation:pd 1.6s ease-in-out infinite}@keyframes pd{50%{opacity:.25}}
-  @media (prefers-reduced-motion: reduce){.lane,.blink,.stamp,.dot{animation:none}.stamp{opacity:1}}
-</style>"""
-
-
-def _hero_defs(c: dict) -> str:
-    paths = "".join(f'<path id="{k}" d="{v}"/>' for k, v in HERO_PATHS.items())
-    return fill(
-        HERO_CSS
-        + '<radialGradient id="halo" cx="55%" cy="55%" r="46%"><stop offset="0" stop-color="@halo@" stop-opacity=".9"/>'
-        '<stop offset="1" stop-color="@halo@" stop-opacity="0"/></radialGradient>'
-        '<linearGradient id="name" x1="0" x2="1"><stop offset="0" stop-color="@name_a@"/>'
-        '<stop offset=".55" stop-color="@amber@"/><stop offset="1" stop-color="@name_b@"/></linearGradient>'
-        '<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="@cyan@" stop-opacity="0"/>'
-        '<stop offset=".5" stop-color="@cyan@" stop-opacity=".12"/><stop offset="1" stop-color="@cyan@" stop-opacity="0"/></linearGradient>',
-        c,
-    ) + paths
-
-
-def _hero_title(d: dict, c: dict) -> str:
-    dots = "".join(
-        f'<circle cx="{x}" cy="{y}" r="1" fill="{c["line"]}"/>' for x in range(20, 1000, 24) for y in range(150, 400, 24)
-    )
-    s0, s1, s2 = d["status"]
+def _hero_topbar(data: dict, c: dict[str, str], is_dark: bool) -> str:
+    top_rule = c["hair"] if is_dark else c["rule"]
+    btn2_bg = c["tint"] if is_dark else c["bg"]
+    btn2_bd = c["hair"] if is_dark else c["rule"]
     return (
-        f'<rect width="{W}" height="460" fill="url(#halo)"/>{dots}'
-        f'<rect x="-300" width="300" height="460" fill="url(#scan)"><animateTransform attributeName="transform" '
-        f'type="translate" from="0 0" to="1400 0" dur="7s" repeatCount="indefinite"/></rect>'
-        f'<text font-family="{MONO}" x="40" y="76" font-size="60" font-weight="700" fill="url(#name)" filter="url(#glow)">'
-        f'{esc(d["name"])}<tspan class="blink" fill="{c["amber"]}">_</tspan></text>'
-        f'<text font-family="{MONO}" x="42" y="108" font-size="17" fill="{c["sub"]}">{esc(d["tagline"])}</text>'
-        f'<text font-family="{MONO}" x="42" y="130" font-size="13" fill="{c["mute"]}">{esc(d["subline"])}</text>'
-        f'<g font-family="{MONO}" font-size="12" transform="translate(790 40)">'
-        f'<circle class="dot" cx="6" cy="6" r="5" fill="{c["green"]}" filter="url(#glow)"/>'
-        f'<text x="20" y="10" fill="{c["green"]}">{esc(s0)}</text>'
-        f'<text y="34" fill="{c["mute"]}">{esc(s1)}</text><text y="52" fill="{c["mute"]}">{esc(s2)}</text></g>'
+        f'<rect x="0" y="0" width="1200" height="52" fill="{c["bg"]}"/>'
+        f'<line x1="0" y1="52" x2="1200" y2="52" stroke="{top_rule}" stroke-width="1"/>'
+        f'<text x="28" y="35" font-family="{DISPLAY}" font-size="28" font-weight="700" '
+        f'letter-spacing="-0.8" fill="{c["ink"]}">{escape(data["name"])}</text>'
+        f'<text x="148" y="31" font-family="{MONO}" font-size="10.5" letter-spacing="1.05" '
+        f'fill="{c["sub"]}">{escape(data["header_meta"])}</text>'
+        f'<line x1="520" y1="27" x2="944" y2="27" stroke="{top_rule}" stroke-width="1"/>'
+        f'<rect x="964" y="12" width="100" height="28" fill="{c["cobalt_fill"]}"/>'
+        f'<text x="1014" y="30" text-anchor="middle" font-family="{MONO}" font-size="11" '
+        f'font-weight="600" letter-spacing="0.9" fill="#FAF9F6">01 SYSTEMS</text>'
+        f'<rect x="1072" y="12" width="100" height="28" fill="{btn2_bg}" stroke="{btn2_bd}" stroke-width="1"/>'
+        f'<text x="1122" y="30" text-anchor="middle" font-family="{MONO}" font-size="11" '
+        f'font-weight="600" letter-spacing="0.9" fill="{c["ink"]}">02 UPSTREAM</text>'
     )
 
 
-def _hero_pipeline(c: dict) -> str:
-    lanes = "".join(f'<use href="#{k}" class="lane{" cancel" if k == "p4" else ""}"/>' for k in HERO_PATHS)
-    nodes = (
-        f'<g font-family="{MONO}" font-size="12" text-anchor="middle">'
-        f'<circle cx="320" cy="250" r="9" fill="{c["bg"]}" stroke="{c["amber"]}" stroke-width="2.5" filter="url(#glow)"/>'
-        f'<text x="320" y="156" fill="{c["amber"]}" font-weight="700">singleflight</text><text x="320" y="174" fill="{c["mute"]}">N -&gt; 1</text>'
-        f'<g fill="{c["bg"]}" stroke="{c["cyan"]}" stroke-width="2.5" filter="url(#glow)">'
-        f'<rect x="574" y="182" width="12" height="16"/><rect x="574" y="242" width="12" height="16"/><rect x="574" y="302" width="12" height="16"/></g>'
-        f'<text x="580" y="156" fill="{c["cyan"]}" font-weight="700">worker pool</text><text x="580" y="174" fill="{c["mute"]}">AIMD</text>'
-        f'<rect x="754" y="240" width="12" height="20" fill="{c["bg"]}" stroke="{c["amber"]}" stroke-width="2.5" filter="url(#glow)"/>'
-        f'<text x="760" y="156" fill="{c["amber"]}" font-weight="700">CAS queue</text><text x="760" y="174" fill="{c["mute"]}">SQLite WAL</text>'
-        f'<text x="400" y="372" fill="{c["red"]}">CancelCause: upstream timeout -&gt; lane dropped, no leak</text></g>'
+def _hero_ruler(data: dict, c: dict[str, str], ruler_col: str) -> str:
+    ticks = []
+    for y in range(28, 405, 8):
+        is_major = (y - 28) % 40 == 0
+        w, op = (10, "0.7") if is_major else (5, "0.3")
+        ticks.append(
+            f'<line x1="0" y1="{y}" x2="{w}" y2="{y}" '
+            f'stroke="{ruler_col}" stroke-width="1" opacity="{op}"/>'
+        )
+    total_plain = str(data["tests_total_label"]).replace(",", "")
+    race_plain = str(data["go_race_total_label"]).replace(",", "")
+    return (
+        f'<g transform="translate(16 0)">{"".join(ticks)}'
+        f'<rect x="-2" y="0" width="14" height="2" fill="{c["cobalt"]}">'
+        f'<animateTransform attributeName="transform" type="translate" dur="10s" '
+        f'repeatCount="indefinite" values="0 398;0 216;0 30;0 216;0 398" '
+        f'keyTimes="0;0.25;0.5;0.75;1"/></rect>'
+        f'<text x="14" y="31" font-family="{MONO}" font-size="8.5" letter-spacing="0.7" fill="{ruler_col}" opacity="0.78">{total_plain}</text>'
+        f'<text x="14" y="219" font-family="{MONO}" font-size="8.5" letter-spacing="0.7" fill="{ruler_col}" opacity="0.78">{race_plain}</text>'
+        f'<text x="14" y="403" font-family="{MONO}" font-size="8.5" letter-spacing="0.7" fill="{ruler_col}" opacity="0.78">0000</text></g>'
     )
-    packets = "".join(_packet(p, o, c) for p, o in HERO_PACKETS)
-    dying = (
-        f'<circle r="5" fill="{c["red"]}" filter="url(#glow)"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion>'
-        f'<animate attributeName="opacity" values="1;1;0" keyTimes="0;.9;1" dur="4s" repeatCount="indefinite"/></circle>'
-    )
-    stamp = (
-        f'<g class="stamp" font-family="{MONO}" transform="translate(880 250) rotate(-7)">'
-        f'<rect x="-62" y="-34" width="124" height="68" rx="3" fill="{c["green"]}" fill-opacity=".08" stroke="{c["green"]}" stroke-width="2.5" filter="url(#glow)"/>'
-        f'<text y="-6" font-size="12" fill="{c["green"]}" text-anchor="middle">go test -race</text>'
-        f'<text y="16" font-size="18" font-weight="700" fill="{c["green"]}" text-anchor="middle">0 RACES</text></g>'
-    )
-    return lanes + nodes + _pulse(320, 250, c["amber"], 0) + _pulse(760, 250, c["amber"], 1.2) + packets + dying + stamp
 
 
-def hero(d: dict, c: dict) -> str:
-    log = d["log"]
-    lines = "".join(_log_line(i, len(log), k, t, c) for i, (k, t) in enumerate(log))
-    footer = (
-        f'<line x1="40" y1="402" x2="960" y2="402" stroke="{c["line"]}"/>{lines}'
-        f'<text font-family="{MONO}" x="960" y="448" font-size="10" fill="{c["mute"]}" fill-opacity=".7" text-anchor="end">'
-        f'illustrative trace; test counts from repo receipts</text>'
+def _hero_stage(data: dict, contrib: dict, c: dict[str, str], theme: str) -> str:
+    is_dark = theme == "dark"
+    p = f"h_{theme}"
+    b64 = base64.b64encode((PLATES_DIR / f"hero-{theme}.jpg").read_bytes()).decode("ascii")
+    ruler_col = "#FAF9F6" if is_dark else "#0A0A0C"
+    hero_sub = "#D8D5CE" if is_dark else "#2B3038"
+    stroke = "#FAF9F6" if is_dark else "#0A0A0C"
+    merged = contrib["summary"]["merged_upstream_prs_mrs"]
+    cross = (
+        f'<path d="M54 18 H66 M60 12 V24 M1170 18 H1182 M1176 12 V24 '
+        f'M54 414 H66 M60 408 V420 M1170 414 H1182 M1176 408 V420" '
+        f'stroke="{stroke}" stroke-width="1" opacity="0.5"/>'
     )
-    body = _hero_title(d, c) + _hero_pipeline(c) + footer
-    return Part(460, _hero_defs(c), body)
+    copy_block = (
+        f'<text x="78" y="124" font-family="{MONO}" font-size="10.5" font-weight="700" '
+        f'letter-spacing="1.25" fill="{c["thin_flow"]}">{escape(data["hero_kicker"])}</text>'
+        f'<text x="78" y="186" font-family="{DISPLAY}" font-size="58" font-weight="700" '
+        f'letter-spacing="-1.7" fill="{c["ink"]}">{escape(data["hero_lines"][0])}</text>'
+        f'<text x="78" y="242" font-family="{DISPLAY}" font-size="58" font-weight="700" '
+        f'letter-spacing="-1.7" fill="{c["ink"]}">{escape(data["hero_lines"][1])}</text>'
+        f'<text x="78" y="278" font-family="{MONO}" font-size="12" letter-spacing="0.2" '
+        f'fill="{hero_sub}">{escape(data["hero_sub"])}</text>'
+    )
+    plaque = (
+        f'<polyline points="712,248 756,126 794,126" fill="none" stroke="{stroke}" stroke-width="1.2" opacity="0.28"/>'
+        f'<polyline class="{p}_draft" points="712,248 756,126 794,126" fill="none" stroke="{stroke}" stroke-width="1.2"/>'
+        f'<rect x="709" y="245" width="6" height="6" fill="{c["cobalt"]}" stroke="{stroke}" stroke-width="1"/>'
+        f'<g class="{p}_plaque">'
+        f'<rect x="794" y="102" width="358" height="48" fill="{c["plaque_bg"]}" stroke="{stroke}" stroke-width="1"/>'
+        f'<text x="808" y="122" font-family="{MONO}" font-size="10.5" font-weight="700" letter-spacing="0.6" '
+        f'fill="{c["plaque_fg"]}">{escape(data["tests_total_label"])} TESTS PASS · {escape(data["go_race_total_label"])} GO -RACE CLEAN</text>'
+        f'<text x="808" y="139" font-family="{MONO}" font-size="9.5" letter-spacing="0.5" fill="{c["plaque_fg"]}" '
+        f'opacity="0.78">0 DATA RACES · {data["active_repos_count"]} ACTIVE REPOS · {merged} UPSTREAM MERGED</text></g>'
+    )
+    stage_fallback = "#121318" if is_dark else "#E6E3DC"
+    return (
+        f'<svg x="0" y="52" width="1200" height="432" viewBox="0 0 1200 432" overflow="hidden">'
+        f'<rect width="1200" height="432" fill="{stage_fallback}"/>'
+        f'<image href="data:image/jpeg;base64,{b64}" x="0" y="0" width="1200" height="432" preserveAspectRatio="xMidYMid slice"/>'
+        f'<rect width="1200" height="432" fill="url(#{p}_scrim)"/>'
+        f'<rect class="{p}_sweep" x="0" y="0" width="240" height="432" fill="url(#{p}_sweep_g)"/>'
+        f'{_hero_ruler(data, c, ruler_col)}{cross}{copy_block}{plaque}</svg>'
+    )
 
 
-# ---------------------------------------------------------------- tests
-def _test_row(i: int, row: dict, top: int, c: dict) -> str:
-    y = top + i * 42
-    peak = 360 * math.sqrt(row["count"] / 3490)
-    delay = i * 0.3
-    bar_anim = (
-        f'<animate attributeName="width" dur="10s" begin="{delay}s" repeatCount="indefinite" '
-        f'values="0;{peak:.0f};{peak:.0f};{peak:.0f}" keyTimes="0;.12;.95;1"/>'
+def _slot_anim(slot_i: int) -> tuple[str, str, str]:
+    if slot_i == 0:
+        return "1", "1;1;0;0;1", "0;0.310;0.330;0.980;1"
+    if slot_i == 1:
+        return "0", "0;0;1;1;0;0", "0;0.320;0.340;0.640;0.660;1"
+    return "0", "0;0;1;1;0;0", "0;0.650;0.670;0.970;0.990;1"
+
+
+def _hero_dock(data: dict, contrib: dict, c: dict[str, str], theme: str) -> str:
+    p = f"h_{theme}"
+    dock_top_rule = "#243B73" if theme == "dark" else "#0A0A0C"
+    slots = _hydrate_dock_slots(data, contrib)
+    specs = [("01 / SYSTEMS", 22, 0.00, 0), ("02 / PACKAGES", 366, 0.15, 1), ("03 / LIVE RECEIPT", 696, 0.30, 2)]
+    cols: list[str] = []
+    for header, tx, delay_s, col_idx in specs:
+        cols.append(f'<text x="{tx}" y="505" font-family="{MONO}" font-size="9.5" letter-spacing="1.0" fill="{c["dock_mute"]}">{header}</text>')
+        for slot_i, slot_row in enumerate(slots):
+            op0, vals, kt = _slot_anim(slot_i)
+            cols.append(
+                f'<text x="{tx}" y="524" font-family="{MONO}" font-size="10.5" font-weight="600" fill="{c["dock_fg"]}" opacity="{op0}">'
+                f'{escape(slot_row[col_idx])}'
+                f'<animate attributeName="opacity" dur="12s" begin="{delay_s:.2f}s" repeatCount="indefinite" values="{vals}" keyTimes="{kt}"/></text>'
+            )
+    pips: list[str] = []
+    for pip_i in range(3):
+        op0, vals, kt = _slot_anim(pip_i)
+        vals = vals.replace("0", "0.24")
+        op0 = "1" if pip_i == 0 else "0.24"
+        pips.append(
+            f'<rect x="{1142 + pip_i * 10}" y="497" width="5" height="5" fill="{c["cobalt"]}" opacity="{op0}">'
+            f'<animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="{vals}" keyTimes="{kt}"/></rect>'
+        )
+    clock = f'<rect x="0" y="484" width="0" height="2" fill="{c["cobalt"]}"><animate attributeName="width" dur="4s" repeatCount="indefinite" values="0;1200"/></rect>'
+    return (
+        f'<rect x="0" y="484" width="1200" height="56" fill="{c["dock_bg"]}" fill-opacity="0.96"/>'
+        f'<line x1="0" y1="484" x2="1200" y2="484" stroke="{dock_top_rule}" stroke-width="1"/>{clock}'
+        f'<line x1="348" y1="484" x2="348" y2="540" stroke="{c["dock_bd"]}" stroke-width="1"/>'
+        f'<line x1="678" y1="484" x2="678" y2="540" stroke="{c["dock_bd"]}" stroke-width="1"/>'
+        f'<line x1="1008" y1="484" x2="1008" y2="540" stroke="{c["dock_bd"]}" stroke-width="1"/>'
+        + "".join(cols)
+        + f'<text x="1026" y="505" font-family="{MONO}" font-size="9.5" letter-spacing="1.0" fill="{c["dock_mute"]}">STATUS</text>'
+        + "".join(pips)
+        + f'<rect class="{p}_pulse" x="1026" y="516" width="7" height="7" fill="{c["cobalt"]}"/>'
+        f'<text x="1041" y="524" font-family="{MONO}" font-size="10.5" font-weight="600" fill="{c["dock_fg"]}">{escape(data["status_label"])}</text>'
     )
-    ok_anim = (
-        f'<animate attributeName="opacity" dur="10s" begin="{delay}s" repeatCount="indefinite" '
-        f'values="0;0;1;1" keyTimes="0;.12;.14;1"/>'
+
+
+def render_hero(data: dict, contrib: dict, theme: str) -> str:
+    validate_totals(data)
+    c = THEMES[theme]
+    p = f"h_{theme}"
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" '
+        f'role="img" aria-label="ROM4n2 architectural plate hero">\n'
+        f'<title>ROM4n2: Go Systems and Agent Infrastructure</title>\n'
+        f'<defs>{_hero_defs(p, theme == "dark")}</defs>\n'
+        f'{_hero_topbar(data, c, theme == "dark")}\n'
+        f'{_hero_stage(data, contrib, c, theme)}\n'
+        f'{_hero_dock(data, contrib, c, theme)}\n</svg>\n'
     )
-    run_anim = (
-        f'<animate attributeName="opacity" dur="10s" begin="{delay}s" repeatCount="indefinite" '
-        f'values="1;1;0;0" keyTimes="0;.12;.14;1"/>'
+
+
+def _mono_systems(data: dict, c: dict[str, str]) -> list[str]:
+    parts = [
+        f'<text x="44" y="132" font-family="{DISPLAY}" font-size="62" font-weight="700" letter-spacing="-2" fill="{c["cobalt"]}">01</text>',
+        f'<text x="44" y="158" font-family="{MONO}" font-size="11" font-weight="700" letter-spacing="1.3" fill="{c["ink"]}">SYSTEMS &amp;</text>',
+        f'<text x="44" y="174" font-family="{MONO}" font-size="11" font-weight="700" letter-spacing="1.3" fill="{c["ink"]}">PACKAGES</text>',
+        f'<text x="44" y="284" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">{data["active_repos_count"]} ACTIVE GREEN REPOS</text>',
+        f'<text x="44" y="300" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">{escape(data["tests_total_label"])} TESTS · 0 RACES</text>',
+    ]
+    for i, row in enumerate(data["systems"]):
+        y_top, cy = 64 + i * 44, 86 + i * 44
+        bw = int(row["bar_w"])
+        if i > 0:
+            parts.append(f'<line x1="254" y1="{y_top}" x2="1148" y2="{y_top}" stroke="{c["hair"]}"/>')
+        anim = (
+            f'<animate attributeName="width" dur="14s" begin="{i * 0.14:.2f}s" repeatCount="indefinite" '
+            f'values="{bw};{bw};0;{bw};{bw}" keyTimes="0;0.84;0.89;0.96;1"/>'
+        )
+        parts.extend([
+            f'<text x="254" y="{cy + 4}" font-family="{DISPLAY}" font-size="15" font-weight="700" fill="{c["ink"]}">{escape(row["name"])}</text>',
+            f'<text x="434" y="{cy + 4}" font-family="{MONO}" font-size="10.5" fill="{c["mute"]}">{escape(row["stack"])}</text>',
+            f'<text x="534" y="{cy + 4}" font-family="{MONO}" font-size="10.5" fill="{c["sub"]}">{escape(row["desc"])}</text>',
+            f'<line x1="864" y1="{cy}" x2="984" y2="{cy}" stroke="{c["hair"]}" stroke-width="1"/>',
+            f'<rect x="864" y="{cy - 2}" width="{bw}" height="4" fill="{c["cobalt"]}">{anim}</rect>',
+            f'<text x="1148" y="{cy + 4}" text-anchor="end" font-family="{MONO}" font-size="10.5" font-weight="600" fill="{c["ink"]}">{escape(row["receipt"])}</text>',
+        ])
+    return parts
+
+
+def _mono_libs(data: dict, contrib: dict, c: dict[str, str]) -> list[str]:
+    versions = _pypi_versions(contrib)
+    parts = [
+        f'<line x1="254" y1="240" x2="1148" y2="240" stroke="{c["rule"]}"/>',
+        f'<rect x="254" y="239" width="223" height="2" fill="{c["cobalt"]}">'
+        f'<animate attributeName="x" dur="14s" repeatCount="indefinite" values="254;477;701;924;254" calcMode="discrete"/></rect>',
+    ]
+    for k, lib in enumerate(data["libraries"]):
+        if k > 0:
+            vx = int(254 + k * 223.5)
+            parts.append(f'<line x1="{vx}" y1="252" x2="{vx}" y2="312" stroke="{c["hair"]}"/>')
+        lx = [254, 492, 715, 939][k]
+        pkg = lib.get("pypi_package")
+        badge = f"PYPI {versions[pkg]}" if pkg and pkg in versions else str(lib["badge"])
+        parts.extend([
+            f'<text x="{lx}" y="268" font-family="{DISPLAY}" font-size="14" font-weight="700" fill="{c["ink"]}">{escape(lib["name"])}</text>',
+            f'<text x="{lx}" y="286" font-family="{MONO}" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="{c["cobalt"]}">{escape(badge)}</text>',
+            f'<text x="{lx}" y="304" font-family="{MONO}" font-size="9.5" fill="{c["mute"]}">{escape(lib["desc"])}</text>',
+        ])
+    return parts
+
+
+def _mono_upstream(data: dict, contrib: dict, c: dict[str, str]) -> list[str]:
+    s = contrib["summary"]
+    rows = data["upstream"]
+    parts = [
+        f'<text x="44" y="392" font-family="{DISPLAY}" font-size="62" font-weight="700" letter-spacing="-2" fill="{c["cobalt"]}">02</text>',
+        f'<text x="44" y="418" font-family="{MONO}" font-size="11" font-weight="700" letter-spacing="1.3" fill="{c["ink"]}">UPSTREAM</text>',
+        f'<text x="44" y="434" font-family="{MONO}" font-size="11" font-weight="700" letter-spacing="1.3" fill="{c["ink"]}">RECEIPTS</text>',
+        f'<text x="44" y="560" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">{s["merged_upstream_prs_mrs"]} MERGED PR/MR</text>',
+        f'<text x="44" y="576" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">{s["accepted_issues"]} ACCEPTED ISSUES</text>',
+        f'<text x="44" y="592" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">{s["code_reviews"]} ADK-GO REVIEWS</text>',
+        f'<text x="44" y="608" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">{s["open_upstream_prs_mrs"]} IN REVIEW</text>',
+        f'<rect x="229" y="336" width="2" height="24" fill="{c["cobalt"]}">'
+        f'<animate attributeName="y" dur="14s" repeatCount="indefinite" values="{";".join(str(336 + r * 36) for r in range(len(rows)))};336" calcMode="discrete"/></rect>',
+    ]
+    for r, item in enumerate(rows):
+        y_top, cy = 330 + r * 36, 348 + r * 36
+        if r > 0:
+            parts.append(f'<line x1="254" y1="{y_top}" x2="1148" y2="{y_top}" stroke="{c["hair"]}"/>')
+        t0, t1 = r / len(rows), (r + 1) / len(rows)
+        vals, kt = ("1;1;0.5;0.5", f"0;{t1 - 0.02:.3f};{t1:.3f};1") if r == 0 else (
+            "0.5;0.5;1;1;0.5;0.5", f"0;{max(0.0, t0 - 0.01):.3f};{t0:.3f};{min(0.99, t1 - 0.02):.3f};{min(1.0, t1):.3f};1"
+        )
+        col = c[item["tone"]]
+        anim = f'<animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="{vals}" keyTimes="{kt}"/>'
+        mark = (
+            f'<rect x="254" y="{cy - 3}" width="6" height="6" fill="{col}">{anim}</rect>'
+            if item["kind"] == "solid"
+            else f'<rect x="254" y="{cy - 3}" width="6" height="6" fill="none" stroke="{col}" stroke-width="1.4">{anim}</rect>'
+        )
+        parts.extend([
+            mark,
+            f'<text x="268" y="{cy + 4}" font-family="{MONO}" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="{col}">{escape(item["badge"])}</text>',
+            f'<text x="344" y="{cy + 4}" font-family="{DISPLAY}" font-size="13.5" font-weight="700" fill="{c["ink"]}">{escape(item["target"])}</text>',
+            f'<text x="548" y="{cy + 4}" font-family="{MONO}" font-size="10" fill="{c["mute"]}">{escape(item["eco"])}</text>',
+            f'<text x="668" y="{cy + 4}" font-family="{MONO}" font-size="10" fill="{c["sub"]}">{escape(item["desc"])}</text>',
+            f'<text x="1148" y="{cy + 4}" text-anchor="end" font-family="{MONO}" font-size="10.5" font-weight="600" fill="{c["ink"]}">{escape(item["metric"])}</text>',
+        ])
+    return parts
+
+
+def render_monograph(data: dict, contrib: dict, theme: str) -> str:
+    validate_totals(data)
+    c, p = THEMES[theme], f"m_{theme}"
+    open_n = contrib["summary"]["open_upstream_prs_mrs"]
+    css = (
+        f"<style>.{p}_pulse{{animation:{p}_pu 3.2s ease-in-out infinite}}"
+        f"@keyframes {p}_pu{{0%,100%{{opacity:1}}50%{{opacity:.3}}}}"
+        f"@media (prefers-reduced-motion:reduce){{.{p}_pulse{{animation:none}}}}</style>"
+    )
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-label="ROM4n2 engineering dossier">',
+        "<title>ROM4n2 Engineering Dossier: Systems, Libraries, and Upstream Receipts</title>",
+        f"<defs>{css}</defs>",
+        f'<rect width="1200" height="700" fill="{c["bg"]}"/>',
+        f'<rect x="28" y="28" width="1144" height="644" fill="none" stroke="{c["rule"]}" stroke-width="1"/>',
+        _crosshairs(c["cobalt"], ((28, 28), (1172, 28), (28, 672), (1172, 672))),
+        f'<line x1="28" y1="64" x2="1172" y2="64" stroke="{c["hair"]}"/>',
+        f'<line x1="28" y1="324" x2="1172" y2="324" stroke="{c["rule"]}"/>',
+        f'<line x1="28" y1="632" x2="1172" y2="632" stroke="{c["hair"]}"/>',
+        f'<line x1="230" y1="64" x2="230" y2="632" stroke="{c["hair"]}"/>',
+        f'<text x="44" y="50" font-family="{MONO}" font-size="10.5" letter-spacing="1.4" fill="{c["mute"]}">FIG. 01 // ENGINEERING DOSSIER</text>',
+        f'<text x="1156" y="50" text-anchor="end" font-family="{MONO}" font-size="10.5" letter-spacing="1.2" fill="{c["mute"]}">VERIFIED {escape(data["verified_date"])} · {escape(data["handles"])}</text>',
+    ]
+    parts.extend(_mono_systems(data, c))
+    parts.extend(_mono_libs(data, contrib, c))
+    parts.extend(_mono_upstream(data, contrib, c))
+    parts.extend([
+        f'<line x1="254" y1="584" x2="1148" y2="584" stroke="{c["hair"]}"/>',
+        f'<text x="254" y="612" font-family="{MONO}" font-size="10" fill="{c["mute"]}">IN REVIEW ({open_n} OPEN):  {escape(data["in_review_line"])}</text>',
+        f'<text x="44" y="656" font-family="{MONO}" font-size="10" letter-spacing="1.1" fill="{c["mute"]}">GO 1.26+ · PYTHON 3.11+ · SQLITE WAL · CGO-FREE · AST GATES</text>',
+        f'<rect class="{p}_pulse" x="920" y="650" width="5" height="5" fill="{c["cobalt"]}"/>',
+        f'<text x="1156" y="656" text-anchor="end" font-family="{MONO}" font-size="10" font-weight="700" letter-spacing="1.1" fill="{c["cobalt"]}">EXIT 0 · ALL RECEIPTS VERIFIED</text>',
+        "</svg>",
+    ])
+    return "\n".join(parts) + "\n"
+
+
+def _trace_blueprint_field(data: dict, c: dict[str, str]) -> list[str]:
+    parts = [
+        f'<line x1="28" y1="64" x2="1172" y2="64" stroke="{c["hair"]}"/>',
+        f'<line x1="28" y1="332" x2="1172" y2="332" stroke="{c["rule"]}"/>',
+        f'<line x1="670" y1="332" x2="670" y2="464" stroke="{c["hair"]}"/>',
+        f'<line x1="28" y1="464" x2="1172" y2="464" stroke="{c["hair"]}"/>',
+        f'<text x="44" y="50" font-family="{MONO}" font-size="10.5" letter-spacing="1.4" fill="{c["mute"]}">FIG. 02 // KINETIC RUNTIME TOPOLOGY &amp; LATENCY TELEMETRY</text>',
+        f'<text x="1156" y="50" text-anchor="end" font-family="{MONO}" font-size="10.5" letter-spacing="1.2" fill="{c["mute"]}">GO 1.26+ · CGO_ENABLED=0 · 0 DATA RACES</text>',
+    ]
+    for gx in range(220, 1150, 90):
+        for gy in (96, 176, 256):
+            parts.append(f'<path d="M{gx - 3} {gy} H{gx + 3} M{gx} {gy - 3} V{gy + 3}" stroke="{c["hair"]}" stroke-width="0.9" opacity="0.55"/>')
+    parts.extend([
+        f'<line x1="186" y1="316" x2="1116" y2="74" stroke="{c["hair"]}" stroke-width="1" stroke-dasharray="3 5" opacity="0.7"/>',
+        f'<text x="44" y="132" font-family="{DISPLAY}" font-size="62" font-weight="700" letter-spacing="-2" fill="{c["cobalt"]}">03</text>',
+        f'<text x="44" y="156" font-family="{MONO}" font-size="10.5" font-weight="700" letter-spacing="1.3" fill="{c["ink"]}">KINETIC / RUNTIME</text>',
+        f'<text x="44" y="172" font-family="{MONO}" font-size="10.5" font-weight="700" letter-spacing="1.3" fill="{c["ink"]}">TOPOLOGY</text>',
+        f'<text x="44" y="274" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">4 GO SUITES -RACE</text>',
+        f'<text x="44" y="290" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">{escape(data["go_race_total_label"])} TESTS PASS</text>',
+        f'<text x="44" y="306" font-family="{MONO}" font-size="9.5" letter-spacing="0.8" fill="{c["mute"]}">0 LEAKED GOROUTINES</text>',
+    ])
+    return parts
+
+
+def _trace_paths_and_packets(p: str, c: dict[str, str]) -> list[str]:
+    parts: list[str] = []
+    buses = [
+        (f"{p}_bus0", "M206 132 H244 L280 200 H388 L430 118 H636 L706 154 H816 L934 132"),
+        (f"{p}_bus1", "M206 200 H388 L456 166 H662 L706 154 H816 L934 132"),
+        (f"{p}_bus2", "M206 268 H244 L280 200 H388 L486 214 H676 L706 154 H816 L934 132"),
+    ]
+    for pid, d_path in buses:
+        parts.append(f'<path id="{pid}" d="{d_path}" class="{p}_lane"/>')
+    for pid, d_path in ((f"{p}_ray1", "M206 166 H244 L280 200"), (f"{p}_ray3", "M206 234 H244 L280 200")):
+        parts.append(f'<path id="{pid}" d="{d_path}" class="{p}_in"/>')
+    for pid, off in ((f"{p}_bus0", 0.0), (f"{p}_bus0", 1.8), (f"{p}_bus1", 0.6), (f"{p}_bus1", 2.4), (f"{p}_bus2", 1.2), (f"{p}_bus2", 3.0)):
+        parts.append(
+            f'<rect x="-3" y="-3" width="6" height="6" fill="{c["cobalt"]}">'
+            f'<animateMotion dur="3.6s" begin="{-off:.2f}s" repeatCount="indefinite"><mpath href="#{pid}"/></animateMotion></rect>'
+        )
+    for pid, off in ((f"{p}_ray1", 0.4), (f"{p}_ray3", 1.1)):
+        parts.append(
+            f'<rect x="-2.5" y="-2.5" width="5" height="5" fill="{c["thin_flow"]}">'
+            f'<animateMotion dur="1.8s" begin="{-off:.2f}s" repeatCount="indefinite"><mpath href="#{pid}"/></animateMotion>'
+            f'<animate attributeName="opacity" dur="1.8s" begin="{-off:.2f}s" repeatCount="indefinite" values="0.9;0.9;0" keyTimes="0;0.82;1"/></rect>'
+        )
+    return parts
+
+
+def _trace_topology_nodes(c: dict[str, str]) -> list[str]:
+    parts = [
+        f'<text x="206" y="114" font-family="{MONO}" font-size="9" letter-spacing="0.9" fill="{c["mute"]}">INBOUND FAN (5 -&gt; 1)</text>',
+        f'<g transform="translate(334 200)">'
+        f'<polygon points="0,-54 54,0 0,54 -54,0" fill="none" stroke="{c["cobalt"]}" stroke-width="1">'
+        f'<animateTransform attributeName="transform" type="scale" dur="2.2s" repeatCount="indefinite" values="1;1.22;1.22" keyTimes="0;0.65;1"/>'
+        f'<animate attributeName="opacity" dur="2.2s" repeatCount="indefinite" values="0.72;0;0" keyTimes="0;0.65;1"/></polygon>'
+        f'<polygon points="0,-54 54,0 0,54 -54,0" fill="{c["bg"]}" stroke="{c["cobalt"]}" stroke-width="1.5"/>'
+        f'<text x="0" y="-4" text-anchor="middle" font-family="{MONO}" font-size="9.5" font-weight="700" fill="{c["ink"]}">SINGLEFLIGHT</text>'
+        f'<text x="0" y="11" text-anchor="middle" font-family="{MONO}" font-size="8" fill="{c["cobalt"]}">N -&gt; 1 COALESCE</text></g>',
+        f'<text x="478" y="92" font-family="{MONO}" font-size="9" letter-spacing="0.9" fill="{c["mute"]}">AIMD ECHELON POOL</text>',
+    ]
+    for wx, wy, wlbl, woff in ((478, 104, "WORKER #1", 0.0), (508, 152, "WORKER #2", 0.6), (538, 200, "WORKER #3", 1.2)):
+        parts.extend([
+            f'<rect x="{wx}" y="{wy}" width="112" height="28" fill="{c["bg"]}" stroke="{c["rule"]}" stroke-width="1.15"/>',
+            f'<rect x="{wx + 4}" y="{wy + 5}" width="3" height="18" fill="{c["cobalt"]}">'
+            f'<animate attributeName="opacity" dur="1.8s" begin="{-woff:.1f}s" repeatCount="indefinite" values="1;0.2;1" keyTimes="0;0.5;1"/></rect>',
+            f'<text x="{wx + 60}" y="{wy + 17.5}" text-anchor="middle" font-family="{MONO}" font-size="9.5" font-weight="600" fill="{c["sub"]}">{wlbl}</text>',
+        ])
+    parts.extend([
+        f'<rect x="706" y="118" width="110" height="72" fill="{c["bg"]}" stroke="{c["cobalt"]}" stroke-width="1.4"/>',
+        f'<line x1="714" y1="149" x2="808" y2="149" stroke="{c["hair"]}" stroke-width="1"/>',
+        f'<text x="761" y="138" text-anchor="middle" font-family="{MONO}" font-size="10.5" font-weight="700" fill="{c["ink"]}">CAS QUEUE</text>',
+        f'<text x="761" y="167" text-anchor="middle" font-family="{MONO}" font-size="9" fill="{c["cobalt"]}">SQLITE WAL</text>',
+        f'<text x="761" y="181" text-anchor="middle" font-family="{MONO}" font-size="8.5" fill="{c["mute"]}">COMMIT SERIAL</text>',
+    ])
+    return parts
+
+
+def _trace_stamp_and_cancel(data: dict, p: str, c: dict[str, str]) -> list[str]:
+    race_lbl = escape(data["go_race_total_label"])
+    cancel_msg = escape(data["benchmarks"]["cancel_cause"])
+    return [
+        '<g transform="translate(1022 154) rotate(-11)">',
+        f'<rect x="-112" y="-54" width="224" height="108" fill="none" stroke="{c["cobalt"]}" stroke-width="1">'
+        f'<animateTransform attributeName="transform" type="scale" dur="1.8s" repeatCount="indefinite" values="1;1.055;1" keyTimes="0;0.38;1"/>'
+        f'<animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="0.18;0.78;0.18" keyTimes="0;0.38;1"/></rect>',
+        f'<rect x="-106" y="-48" width="212" height="96" fill="{c["tint"]}" stroke="{c["cobalt"]}" stroke-width="1.8"/>',
+        f'<rect x="-100" y="-42" width="200" height="84" fill="none" stroke="{c["hair"]}" stroke-width="1"/>',
+        f'<rect x="-106" y="-48" width="5" height="5" fill="{c["cobalt"]}"/><rect x="101" y="-48" width="5" height="5" fill="{c["cobalt"]}"/>',
+        f'<rect x="-106" y="43" width="5" height="5" fill="{c["cobalt"]}"/><rect x="101" y="43" width="5" height="5" fill="{c["cobalt"]}"/>',
+        f'<rect x="-100" y="39" width="0" height="3" fill="{c["cobalt"]}">'
+        f'<animate attributeName="width" dur="1.8s" repeatCount="indefinite" values="0;200;0" keyTimes="0;0.65;1"/></rect>',
+        f'<text x="0" y="-23" text-anchor="middle" font-family="{MONO}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="{c["cobalt"]}">GO TEST -RACE · VERIFIED</text>',
+        f'<text x="0" y="13" text-anchor="middle" font-family="{DISPLAY}" font-size="34" font-weight="700" letter-spacing="0.5" fill="{c["ink"]}">0 RACES</text>',
+        f'<text x="0" y="31" text-anchor="middle" font-family="{MONO}" font-size="8.8" letter-spacing="0.6" fill="{c["sub"]}">{race_lbl} PASS · 4 SUITES · EXIT 0</text></g>',
+        f'<polyline points="926,226 944,244 966,244" fill="none" stroke="{c["rule"]}" stroke-width="1"/>',
+        f'<text x="972" y="247.5" font-family="{MONO}" font-size="9.2" letter-spacing="0.8" fill="{c["mute"]}">VERIFY GATE // -11° SEAL</text>',
+        f'<path id="{p}_cancel" d="M334 254 L386 298 H616" fill="none" stroke="{c["oxide"]}" stroke-width="1.4"/>',
+        f'<path d="M612 286 L620 310 M620 286 L628 310" fill="none" stroke="{c["oxide"]}" stroke-width="2"/>',
+        f'<rect x="-3" y="-3" width="6" height="6" fill="{c["oxide"]}">'
+        f'<animateMotion dur="3.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.44;1"><mpath href="#{p}_cancel"/></animateMotion>'
+        f'<animate attributeName="opacity" dur="3.6s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.42;0.46;1"/></rect>',
+        f'<rect x="-3.5" y="-3.5" width="7" height="7" fill="none" stroke="{c["oxide"]}" stroke-width="1.6">'
+        f'<animateMotion dur="3.6s" repeatCount="indefinite" calcMode="linear" keyPoints="1;1;0;0" keyTimes="0;0.48;0.90;1"><mpath href="#{p}_cancel"/></animateMotion>'
+        f'<animate attributeName="opacity" dur="3.6s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.46;0.48;0.88;1"/></rect>',
+        f'<text x="642" y="301.5" font-family="{MONO}" font-size="10.2" fill="{c["sub"]}">'
+        f'<tspan fill="{c["oxide"]}" font-weight="700">CancelCause</tspan> // {cancel_msg}</text>',
+    ]
+
+
+def _trace_benchmarks(data: dict, c: dict[str, str]) -> list[str]:
+    ttfd = data["benchmarks"]["ttfd"]
+    parts = [
+        f'<text x="44" y="356" font-family="{MONO}" font-size="10" font-weight="700" letter-spacing="1.0" fill="{c["mute"]}">BENCH.01 // DELECTOR FIRST-SCREEN TTFD</text>',
+        f'<text x="44" y="375" font-family="{MONO}" font-size="10" fill="{c["sub"]}">{escape(ttfd["caption"])}</text>',
+        f'<text x="44" y="405" font-family="{MONO}" font-size="9.5" font-weight="700" fill="{c["ink"]}">GO NATIVE</text>',
+        f'<line x1="138" y1="408" x2="494" y2="408" stroke="{c["hair"]}" stroke-width="1"/>',
+        f'<line x1="246" y1="394" x2="246" y2="411" stroke="{c["cobalt"]}" stroke-width="1.4"/>',
+        f'<rect x="138" y="397" width="108" height="10" fill="{c["cobalt"]}">'
+        f'<animate attributeName="width" dur="6s" repeatCount="indefinite" values="0;108;108;0" keyTimes="0;0.22;0.90;1"/></rect>',
+        f'<text x="254" y="404" font-family="{MONO}" font-size="9.5" font-weight="700" fill="{c["cobalt"]}">{ttfd["after"]:,} {escape(ttfd["unit"])}</text>',
+        f'<text x="44" y="434" font-family="{MONO}" font-size="9.5" fill="{c["mute"]}">PY LEGACY</text>',
+        f'<line x1="138" y1="437" x2="494" y2="437" stroke="{c["hair"]}" stroke-width="1"/>',
+        f'<rect x="138" y="426" width="356" height="10" fill="{c["rule"]}" opacity="0.55">'
+        f'<animate attributeName="width" dur="6s" repeatCount="indefinite" values="0;356;356;0" keyTimes="0;0.74;0.90;1"/></rect>',
+        f'<text x="648" y="428" text-anchor="end" font-family="{DISPLAY}" font-size="48" font-weight="700" letter-spacing="-2" fill="{c["cobalt"]}">{escape(ttfd["pct"])}</text>',
+        f'<text x="648" y="446" text-anchor="end" font-family="{MONO}" font-size="9" letter-spacing="0.8" fill="{c["mute"]}">FIRST SCREEN READY</text>',
+        f'<text x="694" y="356" font-family="{MONO}" font-size="10" font-weight="700" letter-spacing="1.0" fill="{c["mute"]}">BENCH.02 // SQLITE-HYBRID-RAG (CGO=0)</text>',
+        f'<line x1="694" y1="432" x2="1152" y2="432" stroke="{c["rule"]}" stroke-width="1"/>',
+    ]
+    for idx, tower in enumerate(data["benchmarks"]["rag_towers"]):
+        tx, th = 716 + idx * 152, int(tower["height"])
+        top_y, cx, toff = 432 - th, tx + 42, idx * 0.25
+        parts.extend([
+            f'<rect x="{tx}" y="{top_y}" width="84" height="{th}" fill="{c["cobalt"]}">'
+            f'<animate attributeName="y" dur="9s" begin="{toff:.2f}s" repeatCount="indefinite" values="{top_y};{top_y};432;{top_y};{top_y}" keyTimes="0;0.80;0.88;0.96;1"/>'
+            f'<animate attributeName="height" dur="9s" begin="{toff:.2f}s" repeatCount="indefinite" values="{th};{th};0;{th};{th}" keyTimes="0;0.80;0.88;0.96;1"/></rect>',
+            f'<text x="{cx}" y="{top_y - 8}" text-anchor="middle" font-family="{MONO}" font-size="10.5" font-weight="700" fill="{c["ink"]}">{escape(tower["value"])}</text>',
+            f'<text x="{cx}" y="449" text-anchor="middle" font-family="{MONO}" font-size="9" letter-spacing="0.7" fill="{c["mute"]}">{escape(tower["label"])}</text>',
+        ])
+    return parts
+
+
+def render_trace(data: dict, theme: str) -> str:
+    c, p = THEMES[theme], f"t_{theme}"
+    css = (
+        f"<style>"
+        f".{p}_lane{{fill:none;stroke:{c['cobalt']};stroke-opacity:0.44;stroke-width:1.25;stroke-dasharray:6 5;animation:{p}_fl 1.2s linear infinite}}"
+        f"@keyframes {p}_fl{{to{{stroke-dashoffset:-11}}}}"
+        f".{p}_in{{fill:none;stroke:{c['thin_flow']};stroke-opacity:0.42;stroke-width:1.05;stroke-dasharray:4 5;animation:{p}_fl 1.2s linear infinite}}"
+        f"@media (prefers-reduced-motion:reduce){{.{p}_lane,.{p}_in{{animation:none}}}}"
+        f"</style>"
+    )
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-label="ROM4n2 kinetic runtime topology and latency benchmarks">',
+        "<title>ROM4n2 Kinetic Runtime Topology and Latency Telemetry</title>",
+        f"<defs>{css}</defs>",
+        f'<rect width="1200" height="520" fill="{c["bg"]}"/>',
+        f'<rect x="28" y="28" width="1144" height="464" fill="none" stroke="{c["rule"]}" stroke-width="1"/>',
+        _crosshairs(c["cobalt"], ((28, 28), (1172, 28), (28, 492), (1172, 492))),
+    ]
+    parts.extend(_trace_blueprint_field(data, c))
+    parts.extend(_trace_paths_and_packets(p, c))
+    parts.extend(_trace_topology_nodes(c))
+    parts.extend(_trace_stamp_and_cancel(data, p, c))
+    parts.extend(_trace_benchmarks(data, c))
+    parts.extend([
+        f'<text x="44" y="482" font-family="{MONO}" font-size="10" letter-spacing="1.1" fill="{c["mute"]}">KINETIC SWISS ARCHITECTURE · 0PX GEOMETRY · PURE SVG MOTION</text>',
+        f'<text x="1156" y="482" text-anchor="end" font-family="{MONO}" font-size="10" font-weight="700" letter-spacing="1.1" fill="{c["cobalt"]}">PREFERS-REDUCED-MOTION SAFE · EXIT 0</text>',
+        "</svg>",
+    ])
+    return "\n".join(parts) + "\n"
+
+
+def render_all(data: dict | None = None, contrib: dict | None = None) -> dict[str, str]:
+    prof = data if data is not None else load_json(DATA)
+    ctrl = contrib if contrib is not None else load_json(CONTRIBUTIONS)
+    out: dict[str, str] = {}
+    for theme in THEMES:
+        out[f"hero-{theme}.svg"] = render_hero(prof, ctrl, theme)
+        out[f"monograph-{theme}.svg"] = render_monograph(prof, ctrl, theme)
+        out[f"trace-{theme}.svg"] = render_trace(prof, theme)
+    return out
+
+
+def _inline_svg(svg: str) -> str:
+    cleaned = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", svg.strip(), count=1)
+    return cleaned.replace("<svg ", '<svg class="plate-svg" ', 1)
+
+
+def _preview_theme_block(theme: str, svgs: dict[str, str]) -> str:
+    cls = "flex flex-col gap-4" if theme == "dark" else "hidden flex flex-col gap-4"
+    mute = "text-[#8b949e]" if theme == "dark" else "text-[#656d76]"
+    ink = "text-[#f0f6fc]" if theme == "dark" else "text-[#1f2328]"
+    rule = "border-[#30363d]" if theme == "dark" else "border-[#d0d7de]"
+    rows = [
+        ("01 / SYSTEMS", "agent-runtime · harbor · DeLector · defensive-skills / cli"),
+        ("02 / PACKAGES", "sqlite-hybrid-rag (CGo=0) · mock-drift · py-tier-guard · de-topo-syntax (PyPI)"),
+        ("03 / UPSTREAM", "cznic/libc !46 · modernc/sqlite #20 · golang/mobile @1141fba1 · pywebview #1934 · adk-go #1903 · gemini-web-bridge #7/#6"),
+        ("04 / IN REVIEW", "14 open PRs · Historical Rust fork ROM4n2/qingjian (26 commits; upstream 404)"),
+        ("05 / ARCHIVED", "blind-llm-eyes v1.3.0 (576 -race pass · folded into <details>) · docs/contributions.md"),
+    ]
+    colophon = "\n".join(
+        f'        <div class="{mute} uppercase tracking-wider">{k}</div>\n'
+        f'        <div class="{ink}">{escape(v)}</div>'
+        for k, v in rows
     )
     return (
-        f'<text x="40" y="{y}" font-family="{MONO}" font-size="15" font-weight="700" fill="{c["green"]}" opacity="0">ok{ok_anim}</text>'
-        f'<text x="40" y="{y}" font-family="{MONO}" font-size="15" fill="{c["amber"]}">..{run_anim}</text>'
-        f'<text x="84" y="{y}" font-family="{MONO}" font-size="15" fill="{c["ink"]}">{esc(row["name"])}</text>'
-        f'<rect x="250" y="{y - 13}" width="0" height="16" rx="2" fill="url(#bar)" filter="url(#glow)">{bar_anim}</rect>'
-        f'<text x="630" y="{y}" font-family="{MONO}" font-size="14" fill="{c["sub"]}">{row["count"]:,} tests</text>'
-        f'<text x="770" y="{y}" font-family="{MONO}" font-size="12" fill="{c["mute"]}">{esc(row["tag"])}</text>'
+        f'    <div id="set-{theme}" class="{cls}">\n'
+        f'      {_inline_svg(svgs[f"hero-{theme}.svg"])}\n'
+        f'      {_inline_svg(svgs[f"monograph-{theme}.svg"])}\n'
+        f'      {_inline_svg(svgs[f"trace-{theme}.svg"])}\n'
+        f'      <div class="pt-4 mt-1 border-t {rule} font-mono text-xs leading-relaxed grid grid-cols-1 sm:grid-cols-[128px_1fr] gap-y-2 gap-x-4">\n'
+        f'{colophon}\n      </div>\n    </div>'
     )
 
 
-def tests(d: dict, c: dict) -> str:
-    rows = "".join(_test_row(i, r, 100, c) for i, r in enumerate(d["tests"]))
-    total = sum(r["count"] for r in d["tests"])
-    if f"{total:,}" != d["tests_total_label"]:
-        raise ValueError(f"tests_total_label {d['tests_total_label']} != sum {total:,}")
-    head = (
-        f'<text x="40" y="52" font-family="{MONO}" font-size="16" fill="{c["sub"]}">'
-        f'<tspan fill="{c["amber"]}">$</tspan> go test -race -count=1 ./...</text>'
-    )
-    foot = (
-        f'<line x1="40" y1="250" x2="960" y2="250" stroke="{c["line"]}"/>'
-        f'<text x="40" y="282" font-family="{MONO}" font-size="15" font-weight="700" fill="{c["green"]}">PASS</text>'
-        f'<text x="100" y="282" font-family="{MONO}" font-size="14" fill="{c["sub"]}">{len(d["tests"])} repos   '
-        f'{esc(d["tests_total_label"])} tests   race detector clean on both Go runtimes</text>'
-        f'<text x="960" y="312" font-family="{MONO}" font-size="10" fill="{c["mute"]}" text-anchor="end">bar length = sqrt(test count)</text>'
-    )
-    defs = fill(
-        '<linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="@cyan@"/><stop offset="1" stop-color="@green@"/></linearGradient>',
-        c,
-    )
-    return Part(332, defs, head + rows + foot)
-
-
-# ---------------------------------------------------------------- speed
-def _speed_block(i: int, row: dict, c: dict) -> str:
-    top = 10 + i * 122
-    full = 440
-    after_w = full * row["after"] / row["before"]
-    delta = round((1 - row["after"] / row["before"]) * 100)
-    unit = row["unit"]
-    anim = (
-        f'<animate attributeName="width" dur="8s" repeatCount="indefinite" '
-        f'values="{full};{full};{after_w:.0f};{after_w:.0f};{full}" keyTimes="0;.12;.4;.92;1"/>'
-    )
+def build_preview_html(rendered: dict[str, str]) -> str:
+    """Assemble a self-contained single-file HTML live preview for all 6 SVGs."""
+    dark_block = _preview_theme_block("dark", rendered)
+    light_block = _preview_theme_block("light", rendered)
     return (
-        f'<text x="40" y="{top + 18}" font-family="{SANS}" font-size="18" font-weight="600" fill="{c["ink"]}">{esc(row["title"])}</text>'
-        f'<text x="40" y="{top + 40}" font-family="{MONO}" font-size="12" fill="{c["mute"]}">{esc(row["sub"])}</text>'
-        f'<rect x="330" y="{top + 4}" width="{full}" height="16" rx="2" fill="{c["line"]}"/>'
-        f'<text x="780" y="{top + 17}" font-family="{MONO}" font-size="13" fill="{c["mute"]}">before {fmt(row["before"])} {unit}</text>'
-        f'<rect x="330" y="{top + 30}" width="{full}" height="16" rx="2" fill="url(#after)" filter="url(#glow)">{anim}</rect>'
-        f'<text x="780" y="{top + 43}" font-family="{MONO}" font-size="13" font-weight="700" fill="{c["green"]}">after {fmt(row["after"])} {unit}</text>'
-        f'<text x="330" y="{top + 78}" font-family="{MONO}" font-size="30" font-weight="700" fill="{c["green"]}">-{delta}%</text>'
+        '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n'
+        '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<title>ROM4n2 · Live Animated SVG Preview</title>\n'
+        '<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>\n'
+        '<style>\n  .plate-svg { display: block; width: 100%; height: auto; }\n'
+        '  [data-gh-theme="dark"] { background: #0d1117; color: #f0f6fc; border-color: #30363d; }\n'
+        '  [data-gh-theme="light"] { background: #ffffff; color: #1f2328; border-color: #d0d7de; }\n'
+        '</style>\n</head>\n'
+        '<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">\n'
+        '  <div class="max-w-[896px] mx-auto mb-4 pb-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs">\n'
+        '    <span class="font-mono text-[var(--muted-foreground)]">ROM4N2 · LIVE SVG ANIMATION PREVIEW · 0PX HARBOR x SWISS</span>\n'
+        '    <div class="flex flex-wrap items-center gap-2 font-mono">\n'
+        '      <button id="btn-dark" type="button" class="px-3 py-1.5 border border-[#1E3FAE] bg-[#1E3FAE] text-[#FAF9F6] font-semibold cursor-pointer">DARK (#0D1117)</button>\n'
+        '      <button id="btn-light" type="button" class="px-3 py-1.5 border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold cursor-pointer">LIGHT (#FFFFFF)</button>\n'
+        '      <button id="btn-width" type="button" class="px-3 py-1.5 border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold cursor-pointer">FIT</button>\n'
+        '    </div>\n  </div>\n'
+        '  <div class="w-full overflow-x-auto">\n'
+        '    <div id="gh-canvas" data-gh-theme="dark" class="max-w-[896px] w-full mx-auto border p-4 sm:p-6 transition-colors duration-150">\n'
+        f'{dark_block}\n{light_block}\n    </div>\n  </div>\n'
+        '  <script>\n    (function () {\n'
+        "      var c=document.getElementById('gh-canvas'),sd=document.getElementById('set-dark'),sl=document.getElementById('set-light');\n"
+        "      var bd=document.getElementById('btn-dark'),bl=document.getElementById('btn-light'),bw=document.getElementById('btn-width');\n"
+        "      var on='px-3 py-1.5 border border-[#1E3FAE] bg-[#1E3FAE] text-[#FAF9F6] font-semibold cursor-pointer';\n"
+        "      var off='px-3 py-1.5 border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold cursor-pointer',w896=false;\n"
+        "      function st(t){var d=t==='dark';c.setAttribute('data-gh-theme',t);sd.classList.toggle('hidden',!d);sl.classList.toggle('hidden',d);bd.className=d?on:off;bl.className=d?off:on;}\n"
+        "      bd.addEventListener('click',function(){st('dark');});bl.addEventListener('click',function(){st('light');});\n"
+        "      bw.addEventListener('click',function(){w896=!w896;c.classList.toggle('w-[896px]',w896);c.classList.toggle('max-w-[896px]',!w896);c.classList.toggle('w-full',!w896);bw.textContent=w896?'896PX':'FIT';bw.className=w896?on:off;});\n"
+        '    })();\n  </script>\n</body>\n</html>\n'
     )
 
 
-def speed(d: dict, c: dict) -> str:
-    blocks = "".join(_speed_block(i, r, c) for i, r in enumerate(d["speed"]))
-    defs = fill(
-        '<linearGradient id="after" x1="0" x2="1"><stop offset="0" stop-color="@amber@"/><stop offset="1" stop-color="@green@"/></linearGradient>',
-        c,
-    )
-    return Part(10 + 122 * (len(d["speed"]) - 1) + 100, defs, blocks)
-
-
-# ---------------------------------------------------------------- flame
-FLAME_COLORS = ["amber", "cyan", "green", "amber"]
-
-
-def _frame(x: float, y: float, w: float, h: int, label: str, color: str, c: dict, opacity: float, anim: str = "", size: int = 12) -> str:
-    if len(label) * size * 0.62 + 12 > w:
-        raise ValueError(f"flame label {label!r} does not fit in {w:.0f}px")
-    return (
-        f'<g><rect x="{x + 1:.1f}" y="{y}" width="{w - 2:.1f}" height="{h}" rx="2" fill="{color}" opacity="{opacity}">{anim}</rect>'
-        f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 4}" text-anchor="middle" font-family="{MONO}" font-size="{size}" '
-        f'font-weight="700" fill="{c["bg"]}">{esc(label)}</text></g>'
-    )
-
-
-def _flicker(i: int) -> str:
-    dur = 2.6 + (i % 4) * 0.7
-    return f'<animate attributeName="opacity" values=".55;.85;.55" dur="{dur:.1f}s" begin="{-i * 0.37:.2f}s" repeatCount="indefinite"/>'
-
-
-def flame(d: dict, c: dict) -> str:
-    total = sum(f["weight"] for f in d["flame"])
-    x, span, parts, n = 40.0, 920.0, [], 0
-    parts.append(_frame(40, 160, span, 32, "ROM4n2  ::  main()", c["mute"], c, 1.0))
-    for i, col in enumerate(d["flame"]):
-        w = span * col["weight"] / total
-        color = c[FLAME_COLORS[i % len(FLAME_COLORS)]]
-        parts.append(_frame(x, 120, w, 36, col["name"], color, c, 1.0))
-        cx, kids = x, sum(k[1] for k in col["children"])
-        for label, weight in col["children"]:
-            kw = w * weight / kids
-            parts.append(_frame(cx, 80, kw, 36, label, color, c, 0.7, _flicker(n), 10))
-            cx, n = cx + kw, n + 1
-        x += w
-    head = (
-        f'<text x="40" y="40" font-family="{MONO}" font-size="16" fill="{c["sub"]}"><tspan fill="{c["amber"]}">$</tspan> pprof -http :0  attention.prof</text>'
-        f'<text x="40" y="62" font-family="{MONO}" font-size="11" fill="{c["mute"]}">frame width = interest weight, not hours spent</text>'
-    )
-    return Part(214, "", head + "".join(parts))
-
-
-BUILDERS = {"hero": hero, "tests": tests, "speed": speed, "flame": flame}
-CHAPTERS = [
-    ("hero", None),
-    ("tests", ("02", "VERIFY", "every claim ships with a receipt")),
-    ("speed", ("03", "MEASURE", "before and after, not adjectives")),
-    ("flame", ("04", "FOCUS", "what I keep coming back to")),
-]
-SPINE_X, SPINE_TOP, GAP = 20, 440, 78
-
-
-def _chapter_marker(y: int, num: str, word: str, sub: str, c: dict) -> str:
-    return (
-        f'<circle cx="{SPINE_X}" cy="{y}" r="7" fill="none" stroke="{c["amber"]}" stroke-width="2" filter="url(#glow)"/>'
-        f'<circle cx="{SPINE_X}" cy="{y}" r="2.5" fill="{c["amber"]}"/>'
-        f'<line x1="{SPINE_X + 10}" y1="{y}" x2="34" y2="{y}" stroke="{c["amber"]}" stroke-opacity=".6"/>'
-        f'<text x="44" y="{y + 4}" font-family="{MONO}" font-size="13" letter-spacing="1.5">'
-        f'<tspan fill="{c["amber"]}" font-weight="700">{num}</tspan>'
-        f'<tspan fill="{c["mute"]}"> / </tspan><tspan fill="{c["ink"]}" font-weight="700">{word}</tspan>'
-        f'<tspan fill="{c["mute"]}" letter-spacing="0">   {esc(sub)}</tspan></text>'
-    )
-
-
-def _spine(bottom: int, c: dict) -> str:
-    packets = "".join(_packet("spine", off, c, 11) for off in (0, 3.6, 7.2))
-    return (
-        f'<path id="spine" d="M{SPINE_X} {SPINE_TOP} V{bottom}" fill="none"/>'
-        f'<use href="#spine" class="lane"/>{packets}'
-    )
-
-
-def story(d: dict, c: dict) -> str:
-    y, defs, bodies, markers = 0, "", [], []
-    for key, label in CHAPTERS:
-        if label:
-            y += GAP
-            markers.append(_chapter_marker(y - 34, *label, c))
-        part = BUILDERS[key](d, c)
-        defs += part.defs
-        bodies.append(f'<g transform="translate(0 {y})">{part.body}</g>')
-        y += part.height
-    end_y = y + 36
-    ending = (
-        f'<circle cx="{SPINE_X}" cy="{end_y}" r="7" fill="none" stroke="{c["green"]}" stroke-width="2" filter="url(#glow)"/>'
-        f'<circle cx="{SPINE_X}" cy="{end_y}" r="2.5" fill="{c["green"]}"/>'
-        f'<text x="44" y="{end_y + 4}" font-family="{MONO}" font-size="13" fill="{c["green"]}">exit 0   all receipts verified</text>'
-    )
-    body = "".join(bodies) + _spine(end_y - 8, c) + "".join(markers) + ending
-    return doc(end_y + 40, defs, body, c, f'{d["name"]}: {d["tagline"].rstrip(".")}. Trace of verified engineering work.')
-
-
-def render_all() -> dict[str, str]:
-    data = json.loads(DATA.read_text(encoding="utf-8"))
-    return {f"story-{theme}.svg": story(data, colors) for theme, colors in THEMES.items()}
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="fail if assets are stale")
-    args = parser.parse_args()
-    rendered = render_all()
-    if args.check:
-        stale = [n for n, s in rendered.items() if not (OUT / n).exists() or (OUT / n).read_text(encoding="utf-8") != s]
-        extra = [p.name for p in OUT.glob("*.svg") if p.name not in rendered] if OUT.exists() else []
-        for n in stale + extra:
-            print(f"STALE: assets/{n}")
-        return 1 if stale or extra else 0
-    OUT.mkdir(exist_ok=True)
-    for old in OUT.glob("*.svg"):
-        old.unlink()
+def _check_or_write(rendered: dict[str, str], check_only: bool) -> int:
+    stale: list[str] = []
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     for name, svg in rendered.items():
-        (OUT / name).write_text(svg, encoding="utf-8", newline="\n")
-    print(f"wrote {len(rendered)} assets to {OUT}")
+        target = ASSETS_DIR / name
+        if check_only:
+            if not target.is_file() or target.read_text(encoding="utf-8") != svg:
+                stale.append(name)
+        else:
+            target.write_text(svg, encoding="utf-8", newline="\n")
+    if check_only and stale:
+        print(f"STALE ASSETS: {', '.join(stale)}", file=sys.stderr)
+        return 1
     return 0
 
 
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--check", action="store_true", help="Verify assets/*.svg match data inputs")
+    ap.add_argument("--preview", nargs="?", const=str(DEFAULT_PREVIEW_PATH), help="Write self-contained HTML preview")
+    args = ap.parse_args(argv)
+    rendered = render_all()
+    if args.preview:
+        out_path = Path(args.preview)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(build_preview_html(rendered), encoding="utf-8", newline="\n")
+        print(f"WROTE PREVIEW {out_path}")
+        return 0
+    rc = _check_or_write(rendered, args.check)
+    if rc == 0:
+        action = "VERIFIED" if args.check else "WROTE"
+        print(f"{action} {len(rendered)} SVGs")
+    return rc
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

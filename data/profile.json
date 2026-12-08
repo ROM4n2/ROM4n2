@@ -1,31 +1,177 @@
 {
-  "name": "ROM4n2",
-  "tagline": "goroutines in, receipts out.",
-  "subline": "Go concurrency runtimes  /  agent harness  /  verifiable engineering",
-  "status": ["online", "open to remote roles", "Go backend / agent infra"],
-  "log": [
-    ["ok", "singleflight coalesced 37 requests -> 1 upstream call"],
-    ["ok", "worker#3 leased CAS job, AIMD window 12 -> 13"],
-    ["cancel", "cause=upstream timeout; 2 goroutines unwound, 0 leaked"],
-    ["pass", "go test -race -count=1 ./...  4,709 tests, 0 data races"],
-    ["ok", "SQLite WAL checkpoint, queue depth 0"],
-    ["info", "mutation harness: every injected fault must fail the gate"]
+  "name": "ROM4N2",
+  "header_meta": "GO 1.26+ / AGENT INFRA / RECEIPTS OVER CLAIMS",
+  "hero_kicker": "FIG. 00 // SYSTEMS & CONCURRENCY ARCHITECTURE",
+  "hero_lines": [
+    "GOROUTINES IN.",
+    "RECEIPTS OUT."
   ],
+  "hero_sub": "Go backend · Agent runtime · Zero-CGo & AST tooling · Open to remote",
+  "status_label": "OPEN TO REMOTE",
+  "verified_date": "2026-12-08",
+  "handles": "ROM4N2 / BEIANDEREN",
+  "dock_slots": [
+    [
+      "agent-runtime · 618 -race · 29 ADRs",
+      "sqlite-hybrid-rag · CGO=0 · 1.21ms RRF",
+      "cznic/libc !46 MERGED · SYS_newfstatat"
+    ],
+    [
+      "DeLector v5.24.2 · 3,478 tests · TTFD -70%",
+      "mock-drift {ver} · AST stale-patch (PyPI)",
+      "golang/mobile CL 865744 · NDK r29 landed"
+    ],
+    [
+      "harbor + DFS v4.0 · Go/Gin + AST gates",
+      "py-tier-guard & de-topo-syntax (PyPI)",
+      "modernc/sqlite #20 + pywebview #1934"
+    ]
+  ],
+  "systems": [
+    {
+      "name": "agent-runtime",
+      "stack": "Go 1.26+",
+      "desc": "SQLite WAL CAS queue, SSE, MCP stdio, FTS5+vec0",
+      "bar_w": 51,
+      "receipt": "618 -race · 29 ADRs"
+    },
+    {
+      "name": "harbor",
+      "stack": "Go · TS · MCP",
+      "desc": "Go/Gin + PG/Redis, React 19, Nginx L4 SNI, MCP",
+      "bar_w": 27,
+      "receipt": "177 · 5 ADRs"
+    },
+    {
+      "name": "DeLector",
+      "stack": "Go + Python",
+      "desc": "Offline German CEFR workbench · TTFD -70%",
+      "bar_w": 120,
+      "receipt": "3,478 -race · v5.24.2"
+    },
+    {
+      "name": "defensive-skills / cli",
+      "stack": "DFS v4.0",
+      "desc": "AST conformance gates, ledger, fail-closed hooks",
+      "bar_w": 14,
+      "receipt": "v4.0.0 · 9 skills"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "sqlite-hybrid-rag",
+      "pypi_package": null,
+      "badge": "GO · CGO=0 · V0.1.0",
+      "desc": "9.7us-1.21ms · 98 -race"
+    },
+    {
+      "name": "mock-drift",
+      "pypi_package": "mock-drift",
+      "badge": "PYPI",
+      "desc": "AST stale-patch · 47 pass"
+    },
+    {
+      "name": "py-tier-guard",
+      "pypi_package": "py-tier-guard",
+      "badge": "PYPI",
+      "desc": "import closure · 25 pass"
+    },
+    {
+      "name": "de-topo-syntax",
+      "pypi_package": "de-topo-syntax",
+      "badge": "PYPI",
+      "desc": "German field AST · 105 pass"
+    }
+  ],
+  "upstream": [
+    {
+      "badge": "MERGED",
+      "kind": "solid",
+      "tone": "cobalt",
+      "target": "cznic/libc !46",
+      "eco": "GitLab · Go",
+      "desc": "linux/amd64 _fstatat_kstat -> SYS_newfstatat (seccomp)",
+      "metric": "+271/-10"
+    },
+    {
+      "badge": "MERGED",
+      "kind": "solid",
+      "tone": "cobalt",
+      "target": "modernc-org/sqlite #20",
+      "eco": "GitHub / cznic",
+      "desc": "vec float32 BLOB byte order & KNN JOIN k (AUTHORS)",
+      "metric": "+32/-0"
+    },
+    {
+      "badge": "LANDED",
+      "kind": "solid",
+      "tone": "cobalt",
+      "target": "golang/mobile @1141fba1",
+      "eco": "Go · CL 865744",
+      "desc": "cmd/gomobile NDK r29 default API (via go#83044)",
+      "metric": "CL landed"
+    },
+    {
+      "badge": "MERGED",
+      "kind": "solid",
+      "tone": "cobalt",
+      "target": "r0x0r/pywebview #1934",
+      "eco": "Python · 6.2k",
+      "desc": "Fail fast on main-thread Window calls before start()",
+      "metric": "+26/-11"
+    },
+    {
+      "badge": "REVIEW",
+      "kind": "hollow",
+      "tone": "cobalt",
+      "target": "google/adk-go #1903",
+      "eco": "Go · 9.1k",
+      "desc": "Caught local -race failure -> fixed -> merged (+1919/1899)",
+      "metric": "verified"
+    },
+    {
+      "badge": "MERGED",
+      "kind": "solid",
+      "tone": "cobalt",
+      "target": "gemini-web-bridge #7/#6",
+      "eco": "Python",
+      "desc": "Dynamic port CORS allow_origins + P1 cancel race report",
+      "metric": "+32/-3"
+    },
+    {
+      "badge": "404->FORK",
+      "kind": "solid",
+      "tone": "oxide",
+      "target": "qingjian (26 commits)",
+      "eco": "Rust · Historical",
+      "desc": "Upstream offline 404; 26 merged commits in ROM4n2/qingjian",
+      "metric": "26 commits"
+    }
+  ],
+  "in_review_line": "pywebview#1936 · adk-go#1823/#1978/#1990 · scipilot-figure#5 · mathodology#75/#76 · chatlog-keeper#32 · MCM-Typst#6/#7",
   "tests": [
-    {"name": "agent-runtime", "count": 545, "tag": "race clean"},
-    {"name": "blind-llm-eyes", "count": 559, "tag": "race clean"},
-    {"name": "DeLector", "count": 3490, "tag": "pytest 3,272 + go 218"},
-    {"name": "defensive-skills", "count": 115, "tag": "pytest"}
+    {"name": "DeLector", "count": 3478, "tag": "CI pytest 3,260 + go 218 -race"},
+    {"name": "agent-runtime", "count": 618, "tag": "go -race clean · 29 ADRs"},
+    {"name": "standalone libs (4)", "count": 275, "tag": "go 98 -race + 3 PyPI (177)"},
+    {"name": "harbor", "count": 177, "tag": "go 127 -race + vitest 50"},
+    {"name": "defensive-skills", "count": 32, "tag": "DFS v4.0 gates"}
   ],
-  "tests_total_label": "4,709",
-  "speed": [
-    {"title": "Parallel image processing", "sub": "blind-llm-eyes / errgroup", "before": 39.7, "after": 19.8, "unit": "s"},
-    {"title": "Time to first display", "sub": "DeLector / Python off first-screen path", "before": 3410.5, "after": 1034, "unit": "ms"}
-  ],
-  "flame": [
-    {"name": "concurrency + cancellation", "weight": 35, "children": [["worker pool", 1], ["singleflight", 1], ["AIMD", 1]]},
-    {"name": "agent infra + MCP", "weight": 30, "children": [["ReAct", 1], ["AST gates", 1], ["mutation", 1], ["MCP", 1]]},
-    {"name": "local-first storage", "weight": 20, "children": [["SQLite WAL", 1], ["CAS queue", 1]]},
-    {"name": "hybrid retrieval", "weight": 15, "children": [["FTS5+vec0", 2], ["RRF", 1]]}
-  ]
+  "tests_total_label": "4,580",
+  "go_race_total_label": "1,061",
+  "active_repos_count": 8,
+  "benchmarks": {
+    "ttfd": {
+      "before": 3410.5,
+      "after": 1034,
+      "unit": "ms",
+      "pct": "-70%",
+      "caption": "Go-native bootstrap vs legacy Python startup · 3410.5 ms -> 1034 ms"
+    },
+    "rag_towers": [
+      {"label": "EMBED CACHE", "value": "9.7 us", "height": 18},
+      {"label": "FTS5 LEXICAL", "value": "262 us", "height": 38},
+      {"label": "HYBRID RRF", "value": "1.21 ms", "height": 58}
+    ],
+    "cancel_cause": "upstream timeout -> 2 goroutines unwound · 0 leaked"
+  }
 }

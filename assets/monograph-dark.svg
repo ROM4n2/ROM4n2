@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-label="ROM4n2 engineering dossier">
+<title>ROM4n2 Engineering Dossier: Systems, Libraries, and Upstream Receipts</title>
+<defs><style>.m_dark_pulse{animation:m_dark_pu 3.2s ease-in-out infinite}@keyframes m_dark_pu{0%,100%{opacity:1}50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.m_dark_pulse{animation:none}}</style></defs>
+<rect width="1200" height="700" fill="#0E0E10"/>
+<rect x="28" y="28" width="1144" height="644" fill="none" stroke="#3F3F46" stroke-width="1"/>
+<path d="M20 28 H36 M28 20 V36" stroke="#3B66FF" stroke-width="1.3"/><path d="M1164 28 H1180 M1172 20 V36" stroke="#3B66FF" stroke-width="1.3"/><path d="M20 672 H36 M28 664 V680" stroke="#3B66FF" stroke-width="1.3"/><path d="M1164 672 H1180 M1172 664 V680" stroke="#3B66FF" stroke-width="1.3"/>
+<line x1="28" y1="64" x2="1172" y2="64" stroke="#2A2A2F"/>
+<line x1="28" y1="324" x2="1172" y2="324" stroke="#3F3F46"/>
+<line x1="28" y1="632" x2="1172" y2="632" stroke="#2A2A2F"/>
+<line x1="230" y1="64" x2="230" y2="632" stroke="#2A2A2F"/>
+<text x="44" y="50" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" letter-spacing="1.4" fill="#7A7872">FIG. 01 // ENGINEERING DOSSIER</text>
+<text x="1156" y="50" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" letter-spacing="1.2" fill="#7A7872">VERIFIED 2026-12-08 · ROM4N2 / BEIANDEREN</text>
+<text x="44" y="132" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="62" font-weight="700" letter-spacing="-2" fill="#3B66FF">01</text>
+<text x="44" y="158" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.3" fill="#FAF9F6">SYSTEMS &amp;</text>
+<text x="44" y="174" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.3" fill="#FAF9F6">PACKAGES</text>
+<text x="44" y="284" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#7A7872">8 ACTIVE GREEN REPOS</text>
+<text x="44" y="300" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#7A7872">4,580 TESTS · 0 RACES</text>
+<text x="254" y="90" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#FAF9F6">agent-runtime</text>
+<text x="434" y="90" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" fill="#7A7872">Go 1.26+</text>
+<text x="534" y="90" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" fill="#B4B1A8">SQLite WAL CAS queue, SSE, MCP stdio, FTS5+vec0</text>
+<line x1="864" y1="86" x2="984" y2="86" stroke="#2A2A2F" stroke-width="1"/>
+<rect x="864" y="84" width="51" height="4" fill="#3B66FF"><animate attributeName="width" dur="14s" begin="0.00s" repeatCount="indefinite" values="51;51;0;51;51" keyTimes="0;0.84;0.89;0.96;1"/></rect>
+<text x="1148" y="90" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">618 -race · 29 ADRs</text>
+<line x1="254" y1="108" x2="1148" y2="108" stroke="#2A2A2F"/>
+<text x="254" y="134" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#FAF9F6">harbor</text>
+<text x="434" y="134" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" fill="#7A7872">Go · TS · MCP</text>
+<text x="534" y="134" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" fill="#B4B1A8">Go/Gin + PG/Redis, React 19, Nginx L4 SNI, MCP</text>
+<line x1="864" y1="130" x2="984" y2="130" stroke="#2A2A2F" stroke-width="1"/>
+<rect x="864" y="128" width="27" height="4" fill="#3B66FF"><animate attributeName="width" dur="14s" begin="0.14s" repeatCount="indefinite" values="27;27;0;27;27" keyTimes="0;0.84;0.89;0.96;1"/></rect>
+<text x="1148" y="134" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">177 · 5 ADRs</text>
+<line x1="254" y1="152" x2="1148" y2="152" stroke="#2A2A2F"/>
+<text x="254" y="178" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#FAF9F6">DeLector</text>
+<text x="434" y="178" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" fill="#7A7872">Go + Python</text>
+<text x="534" y="178" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" fill="#B4B1A8">Offline German CEFR workbench · TTFD -70%</text>
+<line x1="864" y1="174" x2="984" y2="174" stroke="#2A2A2F" stroke-width="1"/>
+<rect x="864" y="172" width="120" height="4" fill="#3B66FF"><animate attributeName="width" dur="14s" begin="0.28s" repeatCount="indefinite" values="120;120;0;120;120" keyTimes="0;0.84;0.89;0.96;1"/></rect>
+<text x="1148" y="178" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">3,478 -race · v5.24.2</text>
+<line x1="254" y1="196" x2="1148" y2="196" stroke="#2A2A2F"/>
+<text x="254" y="222" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#FAF9F6">defensive-skills / cli</text>
+<text x="434" y="222" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" fill="#7A7872">DFS v4.0</text>
+<text x="534" y="222" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" fill="#B4B1A8">AST conformance gates, ledger, fail-closed hooks</text>
+<line x1="864" y1="218" x2="984" y2="218" stroke="#2A2A2F" stroke-width="1"/>
+<rect x="864" y="216" width="14" height="4" fill="#3B66FF"><animate attributeName="width" dur="14s" begin="0.42s" repeatCount="indefinite" values="14;14;0;14;14" keyTimes="0;0.84;0.89;0.96;1"/></rect>
+<text x="1148" y="222" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">v4.0.0 · 9 skills</text>
+<line x1="254" y1="240" x2="1148" y2="240" stroke="#3F3F46"/>
+<rect x="254" y="239" width="223" height="2" fill="#3B66FF"><animate attributeName="x" dur="14s" repeatCount="indefinite" values="254;477;701;924;254" calcMode="discrete"/></rect>
+<text x="254" y="268" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#FAF9F6">sqlite-hybrid-rag</text>
+<text x="254" y="286" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#3B66FF">GO · CGO=0 · V0.1.0</text>
+<text x="254" y="304" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" fill="#7A7872">9.7us-1.21ms · 98 -race</text>
+<line x1="477" y1="252" x2="477" y2="312" stroke="#2A2A2F"/>
+<text x="492" y="268" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#FAF9F6">mock-drift</text>
+<text x="492" y="286" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#3B66FF">PYPI 0.2.0</text>
+<text x="492" y="304" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" fill="#7A7872">AST stale-patch · 47 pass</text>
+<line x1="701" y1="252" x2="701" y2="312" stroke="#2A2A2F"/>
+<text x="715" y="268" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#FAF9F6">py-tier-guard</text>
+<text x="715" y="286" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#3B66FF">PYPI 0.1.0</text>
+<text x="715" y="304" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" fill="#7A7872">import closure · 25 pass</text>
+<line x1="924" y1="252" x2="924" y2="312" stroke="#2A2A2F"/>
+<text x="939" y="268" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#FAF9F6">de-topo-syntax</text>
+<text x="939" y="286" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#3B66FF">PYPI 0.1.0</text>
+<text x="939" y="304" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" fill="#7A7872">German field AST · 105 pass</text>
+<text x="44" y="392" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="62" font-weight="700" letter-spacing="-2" fill="#3B66FF">02</text>
+<text x="44" y="418" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.3" fill="#FAF9F6">UPSTREAM</text>
+<text x="44" y="434" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.3" fill="#FAF9F6">RECEIPTS</text>
+<text x="44" y="560" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#7A7872">6 MERGED PR/MR</text>
+<text x="44" y="576" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#7A7872">3 ACCEPTED ISSUES</text>
+<text x="44" y="592" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#7A7872">3 ADK-GO REVIEWS</text>
+<text x="44" y="608" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#7A7872">14 IN REVIEW</text>
+<rect x="229" y="336" width="2" height="24" fill="#3B66FF"><animate attributeName="y" dur="14s" repeatCount="indefinite" values="336;372;408;444;480;516;552;336" calcMode="discrete"/></rect>
+<rect x="254" y="345" width="6" height="6" fill="#3B66FF"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="1;1;0.5;0.5" keyTimes="0;0.123;0.143;1"/></rect>
+<text x="268" y="352" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#3B66FF">MERGED</text>
+<text x="344" y="352" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#FAF9F6">cznic/libc !46</text>
+<text x="548" y="352" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#7A7872">GitLab · Go</text>
+<text x="668" y="352" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#B4B1A8">linux/amd64 _fstatat_kstat -&gt; SYS_newfstatat (seccomp)</text>
+<text x="1148" y="352" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">+271/-10</text>
+<line x1="254" y1="366" x2="1148" y2="366" stroke="#2A2A2F"/>
+<rect x="254" y="381" width="6" height="6" fill="#3B66FF"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0.5;0.5;1;1;0.5;0.5" keyTimes="0;0.133;0.143;0.266;0.286;1"/></rect>
+<text x="268" y="388" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#3B66FF">MERGED</text>
+<text x="344" y="388" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#FAF9F6">modernc-org/sqlite #20</text>
+<text x="548" y="388" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#7A7872">GitHub / cznic</text>
+<text x="668" y="388" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#B4B1A8">vec float32 BLOB byte order &amp; KNN JOIN k (AUTHORS)</text>
+<text x="1148" y="388" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">+32/-0</text>
+<line x1="254" y1="402" x2="1148" y2="402" stroke="#2A2A2F"/>
+<rect x="254" y="417" width="6" height="6" fill="#3B66FF"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0.5;0.5;1;1;0.5;0.5" keyTimes="0;0.276;0.286;0.409;0.429;1"/></rect>
+<text x="268" y="424" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#3B66FF">LANDED</text>
+<text x="344" y="424" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#FAF9F6">golang/mobile @1141fba1</text>
+<text x="548" y="424" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#7A7872">Go · CL 865744</text>
+<text x="668" y="424" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#B4B1A8">cmd/gomobile NDK r29 default API (via go#83044)</text>
+<text x="1148" y="424" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">CL landed</text>
+<line x1="254" y1="438" x2="1148" y2="438" stroke="#2A2A2F"/>
+<rect x="254" y="453" width="6" height="6" fill="#3B66FF"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0.5;0.5;1;1;0.5;0.5" keyTimes="0;0.419;0.429;0.551;0.571;1"/></rect>
+<text x="268" y="460" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#3B66FF">MERGED</text>
+<text x="344" y="460" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#FAF9F6">r0x0r/pywebview #1934</text>
+<text x="548" y="460" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#7A7872">Python · 6.2k</text>
+<text x="668" y="460" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#B4B1A8">Fail fast on main-thread Window calls before start()</text>
+<text x="1148" y="460" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">+26/-11</text>
+<line x1="254" y1="474" x2="1148" y2="474" stroke="#2A2A2F"/>
+<rect x="254" y="489" width="6" height="6" fill="none" stroke="#3B66FF" stroke-width="1.4"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0.5;0.5;1;1;0.5;0.5" keyTimes="0;0.561;0.571;0.694;0.714;1"/></rect>
+<text x="268" y="496" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#3B66FF">REVIEW</text>
+<text x="344" y="496" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#FAF9F6">google/adk-go #1903</text>
+<text x="548" y="496" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#7A7872">Go · 9.1k</text>
+<text x="668" y="496" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#B4B1A8">Caught local -race failure -&gt; fixed -&gt; merged (+1919/1899)</text>
+<text x="1148" y="496" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">verified</text>
+<line x1="254" y1="510" x2="1148" y2="510" stroke="#2A2A2F"/>
+<rect x="254" y="525" width="6" height="6" fill="#3B66FF"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0.5;0.5;1;1;0.5;0.5" keyTimes="0;0.704;0.714;0.837;0.857;1"/></rect>
+<text x="268" y="532" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#3B66FF">MERGED</text>
+<text x="344" y="532" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#FAF9F6">gemini-web-bridge #7/#6</text>
+<text x="548" y="532" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#7A7872">Python</text>
+<text x="668" y="532" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#B4B1A8">Dynamic port CORS allow_origins + P1 cancel race report</text>
+<text x="1148" y="532" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">+32/-3</text>
+<line x1="254" y1="546" x2="1148" y2="546" stroke="#2A2A2F"/>
+<rect x="254" y="561" width="6" height="6" fill="#E11D48"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0.5;0.5;1;1;0.5;0.5" keyTimes="0;0.847;0.857;0.980;1.000;1"/></rect>
+<text x="268" y="568" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#E11D48">404-&gt;FORK</text>
+<text x="344" y="568" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#FAF9F6">qingjian (26 commits)</text>
+<text x="548" y="568" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#7A7872">Rust · Historical</text>
+<text x="668" y="568" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#B4B1A8">Upstream offline 404; 26 merged commits in ROM4n2/qingjian</text>
+<text x="1148" y="568" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">26 commits</text>
+<line x1="254" y1="584" x2="1148" y2="584" stroke="#2A2A2F"/>
+<text x="254" y="612" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#7A7872">IN REVIEW (14 OPEN):  pywebview#1936 · adk-go#1823/#1978/#1990 · scipilot-figure#5 · mathodology#75/#76 · chatlog-keeper#32 · MCM-Typst#6/#7</text>
+<text x="44" y="656" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" letter-spacing="1.1" fill="#7A7872">GO 1.26+ · PYTHON 3.11+ · SQLITE WAL · CGO-FREE · AST GATES</text>
+<rect class="m_dark_pulse" x="920" y="650" width="5" height="5" fill="#3B66FF"/>
+<text x="1156" y="656" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.1" fill="#3B66FF">EXIT 0 · ALL RECEIPTS VERIFIED</text>
+</svg>

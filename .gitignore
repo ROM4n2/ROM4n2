@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .cache/
+.dfs/
 .DS_Store
 Thumbs.db
 tmp/

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-label="ROM4n2 kinetic runtime topology and latency benchmarks">
+<title>ROM4n2 Kinetic Runtime Topology and Latency Telemetry</title>
+<defs><style>.t_light_lane{fill:none;stroke:#1E3FAE;stroke-opacity:0.44;stroke-width:1.25;stroke-dasharray:6 5;animation:t_light_fl 1.2s linear infinite}@keyframes t_light_fl{to{stroke-dashoffset:-11}}.t_light_in{fill:none;stroke:#1E3FAE;stroke-opacity:0.42;stroke-width:1.05;stroke-dasharray:4 5;animation:t_light_fl 1.2s linear infinite}@media (prefers-reduced-motion:reduce){.t_light_lane,.t_light_in{animation:none}}</style></defs>
+<rect width="1200" height="520" fill="#FAF9F6"/>
+<rect x="28" y="28" width="1144" height="464" fill="none" stroke="#0A0A0C" stroke-width="1"/>
+<path d="M20 28 H36 M28 20 V36" stroke="#1E3FAE" stroke-width="1.3"/><path d="M1164 28 H1180 M1172 20 V36" stroke="#1E3FAE" stroke-width="1.3"/><path d="M20 492 H36 M28 484 V500" stroke="#1E3FAE" stroke-width="1.3"/><path d="M1164 492 H1180 M1172 484 V500" stroke="#1E3FAE" stroke-width="1.3"/>
+<line x1="28" y1="64" x2="1172" y2="64" stroke="#D8D5CE"/>
+<line x1="28" y1="332" x2="1172" y2="332" stroke="#0A0A0C"/>
+<line x1="670" y1="332" x2="670" y2="464" stroke="#D8D5CE"/>
+<line x1="28" y1="464" x2="1172" y2="464" stroke="#D8D5CE"/>
+<text x="44" y="50" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" letter-spacing="1.4" fill="#8A877F">FIG. 02 // KINETIC RUNTIME TOPOLOGY &amp; LATENCY TELEMETRY</text>
+<text x="1156" y="50" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" letter-spacing="1.2" fill="#8A877F">GO 1.26+ · CGO_ENABLED=0 · 0 DATA RACES</text>
+<path d="M217 96 H223 M220 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M217 176 H223 M220 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M217 256 H223 M220 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M307 96 H313 M310 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M307 176 H313 M310 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M307 256 H313 M310 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M397 96 H403 M400 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M397 176 H403 M400 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M397 256 H403 M400 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M487 96 H493 M490 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M487 176 H493 M490 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M487 256 H493 M490 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M577 96 H583 M580 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M577 176 H583 M580 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M577 256 H583 M580 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M667 96 H673 M670 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M667 176 H673 M670 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M667 256 H673 M670 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M757 96 H763 M760 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M757 176 H763 M760 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M757 256 H763 M760 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M847 96 H853 M850 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M847 176 H853 M850 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M847 256 H853 M850 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M937 96 H943 M940 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M937 176 H943 M940 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M937 256 H943 M940 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M1027 96 H1033 M1030 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M1027 176 H1033 M1030 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M1027 256 H1033 M1030 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M1117 96 H1123 M1120 93 V99" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M1117 176 H1123 M1120 173 V179" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<path d="M1117 256 H1123 M1120 253 V259" stroke="#D8D5CE" stroke-width="0.9" opacity="0.55"/>
+<line x1="186" y1="316" x2="1116" y2="74" stroke="#D8D5CE" stroke-width="1" stroke-dasharray="3 5" opacity="0.7"/>
+<text x="44" y="132" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="62" font-weight="700" letter-spacing="-2" fill="#1E3FAE">03</text>
+<text x="44" y="156" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.3" fill="#0A0A0C">KINETIC / RUNTIME</text>
+<text x="44" y="172" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.3" fill="#0A0A0C">TOPOLOGY</text>
+<text x="44" y="274" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#8A877F">4 GO SUITES -RACE</text>
+<text x="44" y="290" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#8A877F">1,061 TESTS PASS</text>
+<text x="44" y="306" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" letter-spacing="0.8" fill="#8A877F">0 LEAKED GOROUTINES</text>
+<path id="t_light_bus0" d="M206 132 H244 L280 200 H388 L430 118 H636 L706 154 H816 L934 132" class="t_light_lane"/>
+<path id="t_light_bus1" d="M206 200 H388 L456 166 H662 L706 154 H816 L934 132" class="t_light_lane"/>
+<path id="t_light_bus2" d="M206 268 H244 L280 200 H388 L486 214 H676 L706 154 H816 L934 132" class="t_light_lane"/>
+<path id="t_light_ray1" d="M206 166 H244 L280 200" class="t_light_in"/>
+<path id="t_light_ray3" d="M206 234 H244 L280 200" class="t_light_in"/>
+<rect x="-3" y="-3" width="6" height="6" fill="#1E3FAE"><animateMotion dur="3.6s" begin="-0.00s" repeatCount="indefinite"><mpath href="#t_light_bus0"/></animateMotion></rect>
+<rect x="-3" y="-3" width="6" height="6" fill="#1E3FAE"><animateMotion dur="3.6s" begin="-1.80s" repeatCount="indefinite"><mpath href="#t_light_bus0"/></animateMotion></rect>
+<rect x="-3" y="-3" width="6" height="6" fill="#1E3FAE"><animateMotion dur="3.6s" begin="-0.60s" repeatCount="indefinite"><mpath href="#t_light_bus1"/></animateMotion></rect>
+<rect x="-3" y="-3" width="6" height="6" fill="#1E3FAE"><animateMotion dur="3.6s" begin="-2.40s" repeatCount="indefinite"><mpath href="#t_light_bus1"/></animateMotion></rect>
+<rect x="-3" y="-3" width="6" height="6" fill="#1E3FAE"><animateMotion dur="3.6s" begin="-1.20s" repeatCount="indefinite"><mpath href="#t_light_bus2"/></animateMotion></rect>
+<rect x="-3" y="-3" width="6" height="6" fill="#1E3FAE"><animateMotion dur="3.6s" begin="-3.00s" repeatCount="indefinite"><mpath href="#t_light_bus2"/></animateMotion></rect>
+<rect x="-2.5" y="-2.5" width="5" height="5" fill="#1E3FAE"><animateMotion dur="1.8s" begin="-0.40s" repeatCount="indefinite"><mpath href="#t_light_ray1"/></animateMotion><animate attributeName="opacity" dur="1.8s" begin="-0.40s" repeatCount="indefinite" values="0.9;0.9;0" keyTimes="0;0.82;1"/></rect>
+<rect x="-2.5" y="-2.5" width="5" height="5" fill="#1E3FAE"><animateMotion dur="1.8s" begin="-1.10s" repeatCount="indefinite"><mpath href="#t_light_ray3"/></animateMotion><animate attributeName="opacity" dur="1.8s" begin="-1.10s" repeatCount="indefinite" values="0.9;0.9;0" keyTimes="0;0.82;1"/></rect>
+<text x="206" y="114" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9" letter-spacing="0.9" fill="#8A877F">INBOUND FAN (5 -&gt; 1)</text>
+<g transform="translate(334 200)"><polygon points="0,-54 54,0 0,54 -54,0" fill="none" stroke="#1E3FAE" stroke-width="1"><animateTransform attributeName="transform" type="scale" dur="2.2s" repeatCount="indefinite" values="1;1.22;1.22" keyTimes="0;0.65;1"/><animate attributeName="opacity" dur="2.2s" repeatCount="indefinite" values="0.72;0;0" keyTimes="0;0.65;1"/></polygon><polygon points="0,-54 54,0 0,54 -54,0" fill="#FAF9F6" stroke="#1E3FAE" stroke-width="1.5"/><text x="0" y="-4" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#0A0A0C">SINGLEFLIGHT</text><text x="0" y="11" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="8" fill="#1E3FAE">N -&gt; 1 COALESCE</text></g>
+<text x="478" y="92" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9" letter-spacing="0.9" fill="#8A877F">AIMD ECHELON POOL</text>
+<rect x="478" y="104" width="112" height="28" fill="#FAF9F6" stroke="#0A0A0C" stroke-width="1.15"/>
+<rect x="482" y="109" width="3" height="18" fill="#1E3FAE"><animate attributeName="opacity" dur="1.8s" begin="-0.0s" repeatCount="indefinite" values="1;0.2;1" keyTimes="0;0.5;1"/></rect>
+<text x="538" y="121.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#4F545C">WORKER #1</text>
+<rect x="508" y="152" width="112" height="28" fill="#FAF9F6" stroke="#0A0A0C" stroke-width="1.15"/>
+<rect x="512" y="157" width="3" height="18" fill="#1E3FAE"><animate attributeName="opacity" dur="1.8s" begin="-0.6s" repeatCount="indefinite" values="1;0.2;1" keyTimes="0;0.5;1"/></rect>
+<text x="568" y="169.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#4F545C">WORKER #2</text>
+<rect x="538" y="200" width="112" height="28" fill="#FAF9F6" stroke="#0A0A0C" stroke-width="1.15"/>
+<rect x="542" y="205" width="3" height="18" fill="#1E3FAE"><animate attributeName="opacity" dur="1.8s" begin="-1.2s" repeatCount="indefinite" values="1;0.2;1" keyTimes="0;0.5;1"/></rect>
+<text x="598" y="217.5" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#4F545C">WORKER #3</text>
+<rect x="706" y="118" width="110" height="72" fill="#FAF9F6" stroke="#1E3FAE" stroke-width="1.4"/>
+<line x1="714" y1="149" x2="808" y2="149" stroke="#D8D5CE" stroke-width="1"/>
+<text x="761" y="138" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0A0A0C">CAS QUEUE</text>
+<text x="761" y="167" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9" fill="#1E3FAE">SQLITE WAL</text>
+<text x="761" y="181" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="8.5" fill="#8A877F">COMMIT SERIAL</text>
+<g transform="translate(1022 154) rotate(-11)">
+<rect x="-112" y="-54" width="224" height="108" fill="none" stroke="#1E3FAE" stroke-width="1"><animateTransform attributeName="transform" type="scale" dur="1.8s" repeatCount="indefinite" values="1;1.055;1" keyTimes="0;0.38;1"/><animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="0.18;0.78;0.18" keyTimes="0;0.38;1"/></rect>
+<rect x="-106" y="-48" width="212" height="96" fill="#F2F1EC" stroke="#1E3FAE" stroke-width="1.8"/>
+<rect x="-100" y="-42" width="200" height="84" fill="none" stroke="#D8D5CE" stroke-width="1"/>
+<rect x="-106" y="-48" width="5" height="5" fill="#1E3FAE"/><rect x="101" y="-48" width="5" height="5" fill="#1E3FAE"/>
+<rect x="-106" y="43" width="5" height="5" fill="#1E3FAE"/><rect x="101" y="43" width="5" height="5" fill="#1E3FAE"/>
+<rect x="-100" y="39" width="0" height="3" fill="#1E3FAE"><animate attributeName="width" dur="1.8s" repeatCount="indefinite" values="0;200;0" keyTimes="0;0.65;1"/></rect>
+<text x="0" y="-23" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#1E3FAE">GO TEST -RACE · VERIFIED</text>
+<text x="0" y="13" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="34" font-weight="700" letter-spacing="0.5" fill="#0A0A0C">0 RACES</text>
+<text x="0" y="31" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="8.8" letter-spacing="0.6" fill="#4F545C">1,061 PASS · 4 SUITES · EXIT 0</text></g>
+<polyline points="926,226 944,244 966,244" fill="none" stroke="#0A0A0C" stroke-width="1"/>
+<text x="972" y="247.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.2" letter-spacing="0.8" fill="#8A877F">VERIFY GATE // -11° SEAL</text>
+<path id="t_light_cancel" d="M334 254 L386 298 H616" fill="none" stroke="#C8234E" stroke-width="1.4"/>
+<path d="M612 286 L620 310 M620 286 L628 310" fill="none" stroke="#C8234E" stroke-width="2"/>
+<rect x="-3" y="-3" width="6" height="6" fill="#C8234E"><animateMotion dur="3.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.44;1"><mpath href="#t_light_cancel"/></animateMotion><animate attributeName="opacity" dur="3.6s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.42;0.46;1"/></rect>
+<rect x="-3.5" y="-3.5" width="7" height="7" fill="none" stroke="#C8234E" stroke-width="1.6"><animateMotion dur="3.6s" repeatCount="indefinite" calcMode="linear" keyPoints="1;1;0;0" keyTimes="0;0.48;0.90;1"><mpath href="#t_light_cancel"/></animateMotion><animate attributeName="opacity" dur="3.6s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.46;0.48;0.88;1"/></rect>
+<text x="642" y="301.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.2" fill="#4F545C"><tspan fill="#C8234E" font-weight="700">CancelCause</tspan> // upstream timeout -&gt; 2 goroutines unwound · 0 leaked</text>
+<text x="44" y="356" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.0" fill="#8A877F">BENCH.01 // DELECTOR FIRST-SCREEN TTFD</text>
+<text x="44" y="375" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" fill="#4F545C">Go-native bootstrap vs legacy Python startup · 3410.5 ms -&gt; 1034 ms</text>
+<text x="44" y="405" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#0A0A0C">GO NATIVE</text>
+<line x1="138" y1="408" x2="494" y2="408" stroke="#D8D5CE" stroke-width="1"/>
+<line x1="246" y1="394" x2="246" y2="411" stroke="#1E3FAE" stroke-width="1.4"/>
+<rect x="138" y="397" width="108" height="10" fill="#1E3FAE"><animate attributeName="width" dur="6s" repeatCount="indefinite" values="0;108;108;0" keyTimes="0;0.22;0.90;1"/></rect>
+<text x="254" y="404" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#1E3FAE">1,034 ms</text>
+<text x="44" y="434" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9.5" fill="#8A877F">PY LEGACY</text>
+<line x1="138" y1="437" x2="494" y2="437" stroke="#D8D5CE" stroke-width="1"/>
+<rect x="138" y="426" width="356" height="10" fill="#0A0A0C" opacity="0.55"><animate attributeName="width" dur="6s" repeatCount="indefinite" values="0;356;356;0" keyTimes="0;0.74;0.90;1"/></rect>
+<text x="648" y="428" text-anchor="end" font-family="Bahnschrift, 'Segoe UI', 'Noto Sans SC', sans-serif" font-size="48" font-weight="700" letter-spacing="-2" fill="#1E3FAE">-70%</text>
+<text x="648" y="446" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9" letter-spacing="0.8" fill="#8A877F">FIRST SCREEN READY</text>
+<text x="694" y="356" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.0" fill="#8A877F">BENCH.02 // SQLITE-HYBRID-RAG (CGO=0)</text>
+<line x1="694" y1="432" x2="1152" y2="432" stroke="#0A0A0C" stroke-width="1"/>
+<rect x="716" y="414" width="84" height="18" fill="#1E3FAE"><animate attributeName="y" dur="9s" begin="0.00s" repeatCount="indefinite" values="414;414;432;414;414" keyTimes="0;0.80;0.88;0.96;1"/><animate attributeName="height" dur="9s" begin="0.00s" repeatCount="indefinite" values="18;18;0;18;18" keyTimes="0;0.80;0.88;0.96;1"/></rect>
+<text x="758" y="406" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0A0A0C">9.7 us</text>
+<text x="758" y="449" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9" letter-spacing="0.7" fill="#8A877F">EMBED CACHE</text>
+<rect x="868" y="394" width="84" height="38" fill="#1E3FAE"><animate attributeName="y" dur="9s" begin="0.25s" repeatCount="indefinite" values="394;394;432;394;394" keyTimes="0;0.80;0.88;0.96;1"/><animate attributeName="height" dur="9s" begin="0.25s" repeatCount="indefinite" values="38;38;0;38;38" keyTimes="0;0.80;0.88;0.96;1"/></rect>
+<text x="910" y="386" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0A0A0C">262 us</text>
+<text x="910" y="449" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9" letter-spacing="0.7" fill="#8A877F">FTS5 LEXICAL</text>
+<rect x="1020" y="374" width="84" height="58" fill="#1E3FAE"><animate attributeName="y" dur="9s" begin="0.50s" repeatCount="indefinite" values="374;374;432;374;374" keyTimes="0;0.80;0.88;0.96;1"/><animate attributeName="height" dur="9s" begin="0.50s" repeatCount="indefinite" values="58;58;0;58;58" keyTimes="0;0.80;0.88;0.96;1"/></rect>
+<text x="1062" y="366" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0A0A0C">1.21 ms</text>
+<text x="1062" y="449" text-anchor="middle" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="9" letter-spacing="0.7" fill="#8A877F">HYBRID RRF</text>
+<text x="44" y="482" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" letter-spacing="1.1" fill="#8A877F">KINETIC SWISS ARCHITECTURE · 0PX GEOMETRY · PURE SVG MOTION</text>
+<text x="1156" y="482" text-anchor="end" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.1" fill="#1E3FAE">PREFERS-REDUCED-MOTION SAFE · EXIT 0</text>
+</svg>
